@@ -6,7 +6,7 @@ Import, two-page spread, horizontal paging, page scrubbing and return, Study, dr
 
 ## How to get to it (user POV)
 
-Choose Add PDF in Library. Tap the headings on the first two pages to follow their internal links. Turn the spread, tap the PDF, drag the bottom slider to page 1 and return to page 3 with the curved arrow. Enter Study, scrub to page 1 and follow its heading link to page 3. Check in portrait that the slider stays above the notebook and returns to the original page. Draw a line, choose Clip and drag a selected region across the divider.
+Choose Add book in Library. Tap the headings on the first two pages to follow their internal links. Turn the spread, tap the PDF, drag the bottom slider to page 1 and return to page 3 with the curved arrow. Enter Study, scrub to page 1 and follow its heading link to page 3. Check in portrait that the slider stays above the notebook and returns to the original page. Draw a line, choose Clip and drag a selected region across the divider.
 
 ## Driving it with adb
 
@@ -15,3 +15,7 @@ Follow the signed Android journey in VERIFICATION.md. With the disposable serial
 ## Gotchas
 
 Requires the English 2960 × 1848 API 35 emulator with a clean Folio install, landscape and default preferences. Keep its temporary profile separate from personal devices. The app persists the imported PDF. The fixture in Downloads is removed automatically.
+
+## EPUB journey
+
+Run `uv run --with pillow verification/epub_tablet.py` from the root with the disposable serial selected and the library open. Check the original diagram, reflow, restored passage, saved highlight, notebook clip, night theme, search result and chapter jump in the tablet evidence folder. The PDF journey expects an empty library. Run it first on a fresh install.

@@ -83,4 +83,10 @@ These are proposed acceptance targets. Use a release-like build on the physical 
 | 3 · Clip | Select, drag, place, annotate and follow source | Reopen after crop and rotation, interrupt each save step, retry without duplication, verify missing-source recovery. |
 | 4 · Finish | Library, navigation history, automatic margins, smart zoom, themes, focus, backup and accessibility | Restore an exported notebook on a clean install. Check reduced motion, TalkBack, mixed scans, offline operation and visual parity against Penna. |
 
-The local tabS8U emulator profile uses API 35, 2960 × 1848, density 320 and 60 Hz. It can exercise the design dimensions and lifecycle. Confirm the tablet's actual Android version before fixing the minimum SDK. Measure S Pen latency, palm rejection, sustained memory pressure and haptics on hardware. Defer EPUB, sync and intelligence.
+The local tabS8U emulator profile uses API 35, 2960 × 1848, density 320 and 60 Hz. It can exercise the design dimensions and lifecycle. Confirm the tablet's actual Android version before fixing the minimum SDK. Measure S Pen latency, palm rejection, sustained memory pressure and haptics on hardware. Defer sync and intelligence.
+
+## EPUB in 0.4
+
+The reading module opens EPUB archives as read-only ZIPs. It resolves the container, manifest, spine, EPUB 3 navigation and EPUB 2 NCX. No entry is extracted to a filesystem path. The app streams local resources from the archive and renders sanitized chapter HTML with an app stylesheet. The WebView has no file or content access, native bridge or network access. Only the bundled TypeScript pagination helper runs through native evaluation. Links resolve to spine positions and optional fragments.
+
+A location consists of the spine index and a UTF-16 offset in the sanitized text. Each image occupies one position. The parser and the WebView walker must agree on this representation for bookmarks, search results and highlights. Section sizes estimate the percentage along the scrubber. A reflow recalculates page boundaries and projects the saved offset onto a new page. Book files, progress, annotations and notebook data stay in the same private per-book directory and preference namespace used by the library.

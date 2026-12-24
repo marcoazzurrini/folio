@@ -19,7 +19,14 @@ val mint = Color.rgb(221, 237, 230)
 
 class Book(context: Context, val id: String) {
     val dir = File(context.filesDir, id)
-    val file = File(dir, "book.pdf")
+    val epub = File(dir, "book.epub").isFile
+    val file = File(dir, if (epub) "book.epub" else "book.pdf")
+    val author
+        get() = prefs.getString("author", "").orEmpty()
+
+    val progressFraction
+        get() = if (epub) prefs.getFloat("bookProgress", 0f) else (page + 1f) / count
+
     val prefs = context.getSharedPreferences(id, 0)
     val title
         get() = prefs.getString("title", null) ?: "Untitled"
@@ -84,6 +91,47 @@ fun Context.importBook(uri: Uri?): Book {
                         if (it.moveToFirst()) it.getString(0)?.substringBeforeLast('.') else null
                     } ?: "Imported PDF"
             }
+        if (uri != null && book.file.inputStream().use { it.read() == 80 && it.read() == 75 }) {
+            check(book.file.renameTo(File(book.dir, "book.epub")))
+            val imported = Book(this, book.id)
+            try {
+                folio.reading.Epub(imported.file).use { publication ->
+                    val name = publication.title.ifBlank { title }
+                    publication.chapter(0)
+                    val cover =
+                        publication.cover()?.bytes?.let { bytes ->
+                            val opts =
+                                BitmapFactory.Options().apply {
+                                    inJustDecodeBounds = true
+                                    inSampleSize = 1
+                                }
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                            opts.inJustDecodeBounds = false
+                            while (
+                                max(opts.outWidth, opts.outHeight) / opts.inSampleSize > 900
+                            ) opts.inSampleSize *= 2
+                            BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)
+                        } ?: guideCover(name, publication.author)
+                    File(book.dir, "cover.png").outputStream().use {
+                        cover.compress(Bitmap.CompressFormat.PNG, 100, it)
+                    }
+                    check(
+                        imported.prefs
+                            .edit()
+                            .putString("title", name)
+                            .putString("author", publication.author)
+                            .putInt("count", publication.count)
+                            .commit()
+                    )
+                }
+            } catch (e: Exception) {
+                throw EpubImportError(
+                    e.message?.takeIf { it.startsWith("Fixed-layout") || it.contains("DRM-free") }
+                        ?: "Cannot open this EPUB. Choose a valid, DRM-free reflowable book."
+                )
+            }
+            return imported
+        }
         book.renderer().use { pdf ->
             require(pdf.pageCount > 0)
             val cover = if (uri == null) guideCover() else pdf.bitmap(0, 480)
@@ -101,7 +149,9 @@ fun Context.importBook(uri: Uri?): Book {
     }
 }
 
-private fun guideCover(): Bitmap {
+class EpubImportError(message: String) : Exception(message)
+
+private fun guideCover(name: String? = null, author: String = ""): Bitmap {
     val cover = Bitmap.createBitmap(480, 650, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(cover)
     canvas.drawColor(0xff103f39.toInt())
@@ -111,12 +161,30 @@ private fun guideCover(): Bitmap {
             typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
             textSize = 62f
         }
-    canvas.drawText("A field guide", 36f, 92f, brush)
-    canvas.drawText("to Folio", 36f, 159f, brush)
+    if (name == null) {
+        canvas.drawText("A field guide", 36f, 92f, brush)
+        canvas.drawText("to Folio", 36f, 159f, brush)
+    } else {
+        val paint = android.text.TextPaint(brush).apply { textSize = 44f }
+        canvas.save()
+        canvas.translate(36f, 22f)
+        android.text.StaticLayout.Builder.obtain(name, 0, name.length, paint, 406)
+            .setMaxLines(3)
+            .setEllipsize(android.text.TextUtils.TruncateAt.END)
+            .build()
+            .draw(canvas)
+        canvas.restore()
+    }
     brush.typeface = Typeface.DEFAULT_BOLD
     brush.textSize = 16f
     brush.color = 0xffa3e6cf.toInt()
-    canvas.drawText("R E A D I N G     /     S T U D Y", 38f, 210f, brush)
+    canvas.drawText(
+        if (name == null) "R E A D I N G     /     S T U D Y"
+        else author.take(38).ifBlank { "E P U B" },
+        38f,
+        210f,
+        brush,
+    )
     brush.style = Paint.Style.STROKE
     brush.strokeWidth = 1.6f
     repeat(48) {

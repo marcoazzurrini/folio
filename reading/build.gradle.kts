@@ -12,6 +12,7 @@ java {
 }
 
 dependencies {
+    implementation("org.jsoup:jsoup:1.21.2")
     testImplementation(kotlin("test-junit"))
 }
 

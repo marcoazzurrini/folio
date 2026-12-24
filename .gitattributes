@@ -3,3 +3,5 @@ gradlew.bat text eol=crlf
 # Third-party design reference viewers, never shipped in the APK
 taste/** linguist-vendored
 brand/index.html linguist-documentation
+
+app/src/main/assets/paginate.js linguist-generated

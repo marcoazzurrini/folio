@@ -14,6 +14,7 @@ internal class PageScrubber(
     current: Int,
     count: Int,
     night: Boolean,
+    private val percent: Boolean = false,
     private val jump: (Int) -> Unit,
 ) : SeekBar(context), SeekBar.OnSeekBarChangeListener {
     private var tracking = false
@@ -73,8 +74,12 @@ internal class PageScrubber(
     }
 
     private fun display(index: Int) {
-        stateDescription = context.getString(R.string.page_description, index + 1, max + 1)
-        value = context.getString(R.string.page_position, index + 1, max + 1)
+        stateDescription =
+            if (percent) "$index%"
+            else context.getString(R.string.page_description, index + 1, max + 1)
+        value =
+            if (percent) "$index%"
+            else context.getString(R.string.page_position, index + 1, max + 1)
         invalidate()
     }
 

@@ -16,6 +16,10 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var root: FrameLayout
     private var reader: Reader? = null
+    private var epub: EpubReader? = null
+    private val reading
+        get() = reader != null || epub != null
+
     var notebook: Notebook? = null
         private set
 
@@ -120,14 +124,13 @@ class MainActivity : Activity() {
         }
         landscape = resources.configuration.orientation == 2
         val id = settings.getString("active", null)
-        if (id != null && File(filesDir, "$id/book.pdf").exists()) open(Book(this, id))
-        else library()
+        if (id != null && Book(this, id).file.exists()) open(Book(this, id)) else library()
     }
 
     override fun onConfigurationChanged(c: android.content.res.Configuration) {
         super.onConfigurationChanged(c)
         landscape = c.orientation == 2
-        if (reader != null) workspace() else library()
+        if (reading) workspace() else library()
     }
 
     // API 33+ uses the dispatcher registered in onCreate. Older devices need this callback.
@@ -137,14 +140,17 @@ class MainActivity : Activity() {
 
     private fun navigateBack() {
         when {
+            epub?.clipping == true -> epub?.cancelClip()
             reader?.clipping == true -> reader?.cancelClip()
             tools != null -> hideTools()
-            reader != null -> library()
+            reading -> library()
             else -> finish()
         }
     }
 
     override fun onDestroy() {
+        epub?.close()
+        epub = null
         reader?.close()
         io.shutdown()
         super.onDestroy()
@@ -239,7 +245,12 @@ class MainActivity : Activity() {
         dialog.setContentView(ScrollView(this).apply { addView(box, fill, wrap) })
         dialog.window!!.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
-            setGravity(Gravity.END or Gravity.CENTER_VERTICAL)
+            val onLeft =
+                landscape &&
+                    notebook != null &&
+                    epub != null &&
+                    !settings.getBoolean("right", false)
+            setGravity((if (onLeft) Gravity.START else Gravity.END) or Gravity.CENTER_VERTICAL)
             attributes =
                 attributes.apply {
                     x = dp(28)
@@ -325,6 +336,8 @@ class MainActivity : Activity() {
             .sortedByDescending { it.prefs.getLong("opened", 0) }
 
     private fun library() {
+        epub?.close()
+        epub = null
         reader?.close()
         reader = null
         notebook = null
@@ -345,7 +358,7 @@ class MainActivity : Activity() {
                     "Library" -> true
                     "Favorites" -> it.prefs.getBoolean("favorite", false)
                     "Notebooks" -> File(it.dir, "notebook").exists()
-                    "Finished" -> it.page == it.count - 1
+                    "Finished" -> it.progressFraction >= 1f
                     else -> it.prefs.getString("collection", "") == filter
                 }
             }
@@ -451,11 +464,20 @@ class MainActivity : Activity() {
 
         header.gap(14)
         header.addView(
-            action(if (importing) "Opening…" else "＋ Add PDF", primary = true) {
+            action(if (importing) "Opening…" else "＋ Add book", primary = true) {
                 if (!importing)
                     startActivityForResult(
                         Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
-                            type = "application/pdf"
+                            type = "*/*"
+                            putExtra(
+                                Intent.EXTRA_MIME_TYPES,
+                                arrayOf(
+                                    "application/pdf",
+                                    "application/epub+zip",
+                                    "application/octet-stream",
+                                    "application/zip",
+                                ),
+                            )
                             addCategory(Intent.CATEGORY_OPENABLE)
                         },
                         12,
@@ -489,7 +511,7 @@ class MainActivity : Activity() {
                     addView(
                         label(
                             if (all.isEmpty())
-                                "Add a PDF or explore the guide with your notebook open."
+                                "Add a PDF or EPUB, or explore the guide with your notebook open."
                             else "Long-press a book in Library to organize it.",
                             17,
                             muted,
@@ -526,9 +548,18 @@ class MainActivity : Activity() {
         hero.gap(32)
         hero.addView(
             row(true).apply {
-                addView(label("P D F      /      ${latest.count}  PAGES", 12, muted))
+                addView(
+                    label(
+                        if (latest.epub) "E P U B      /      ${latest.count}  SECTIONS"
+                        else "P D F      /      ${latest.count}  PAGES",
+                        12,
+                        muted,
+                    )
+                )
                 gap(8)
                 addView(label(latest.title, 33, ink, true).apply { maxLines = 2 })
+                if (latest.author.isNotBlank())
+                    addView(label(latest.author, 16, muted).apply { maxLines = 1 })
                 gap(14)
                 addView(
                     row().apply {
@@ -620,7 +651,7 @@ class MainActivity : Activity() {
                                 gap(10)
                                 addView(
                                     label(
-                                        "Page ${book.page+1} of ${book.count}    ·    ${percent(book)}% read",
+                                        "${if(book.epub)"EPUB   ·   "+book.author else "Page ${book.page+1} of ${book.count}"}    ·    ${percent(book)}% read",
                                         14,
                                         muted,
                                     )
@@ -657,7 +688,13 @@ class MainActivity : Activity() {
                     cell.gap(9)
                     cell.addView(label(b.title, 16).apply { maxLines = 2 })
                     cell.gap(4)
-                    cell.addView(label("${percent(b)}% read", 14, muted))
+                    cell.addView(
+                        label(
+                            if (b.epub) "EPUB   ·   ${percent(b)}% read" else "${percent(b)}% read",
+                            14,
+                            muted,
+                        )
+                    )
                     cell.setOnClickListener { open(b) }
                     cell.setOnLongClickListener {
                         organize(b)
@@ -689,7 +726,7 @@ class MainActivity : Activity() {
             }
         }
 
-    private fun percent(b: Book) = 100 * (b.page + 1) / b.count
+    private fun percent(b: Book) = (100 * b.progressFraction).toInt()
 
     private fun progress(b: Book) =
         FrameLayout(this).apply {
@@ -697,7 +734,7 @@ class MainActivity : Activity() {
             addView(View(this@MainActivity).apply { background = shape(green, 2) }, 0, fill)
             addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
                 val bar = getChildAt(0)
-                val amount = (width.toLong() * (b.page + 1) / b.count).toInt()
+                val amount = (width * b.progressFraction).toInt()
                 if (bar.layoutParams.width != amount)
                     bar.layoutParams = FrameLayout.LayoutParams(amount, fill)
             }
@@ -733,7 +770,7 @@ class MainActivity : Activity() {
                     panel("Delete book and notes?") { dialog ->
                         addView(
                             label(
-                                "This deletes the imported copy and its entire notebook. The original PDF stays in Files.",
+                                "This deletes the imported copy and its entire notebook. The original file stays in Files.",
                                 16,
                                 muted,
                             )
@@ -833,7 +870,12 @@ class MainActivity : Activity() {
             option("right", "Notebook on the right", Icon.HAND)
             option("pen", "Only draw with a stylus", Icon.PEN_LINE)
             option("spread", "Two-page landscape reading", Icon.BOOK_OPEN)
-            dialog.setOnDismissListener { if (reader != null) workspace() }
+            dialog.setOnDismissListener {
+                if (reading) {
+                    workspace()
+                    epub?.refresh()
+                }
+            }
         }
     }
 
@@ -851,7 +893,7 @@ class MainActivity : Activity() {
             val result = runCatching { importBook(uri) }
             runOnUiThread {
                 importing = false
-                if (!isDestroyed && reader == null) {
+                if (!isDestroyed && !reading) {
                     result
                         .onSuccess {
                             filter = "Library"
@@ -859,7 +901,10 @@ class MainActivity : Activity() {
                         }
                         .onFailure {
                             library()
-                            toast("Unable to open PDF. Check storage and password protection.")
+                            toast(
+                                if (it is EpubImportError) it.message.orEmpty()
+                                else "Unable to open book. Check the file and available storage."
+                            )
                         }
                 }
             }
@@ -873,18 +918,18 @@ class MainActivity : Activity() {
             .putLong("opened", System.currentTimeMillis())
             .putBoolean("study", study)
             .apply()
-        reader = Reader(this, b)
+        if (b.epub) epub = EpubReader(this, b) else reader = Reader(this, b)
         workspace()
-        reader!!.load()
+        reader?.load()
     }
 
     private fun workspace() {
-        val pdf = reader ?: return
+        val pdf: View = reader ?: epub ?: return
         hideTools()
         root.removeAllViews()
         (pdf.parent as? ViewGroup)?.removeView(pdf)
-        val b = pdf.book
-        pdf.layoutMode(
+        val b = reader?.book ?: epub!!.book
+        reader?.layoutMode(
             landscape && !b.prefs.getBoolean("study", false) && settings.getBoolean("spread", true)
         )
         val pane = FrameLayout(this).apply { addView(pdf, fill, fill) }
@@ -893,7 +938,12 @@ class MainActivity : Activity() {
             root.addView(pane, fill, fill)
             return
         }
-        val pad = notebook ?: Notebook(this, b) { pdf.jump(it) }
+        val pad =
+            notebook
+                ?: Notebook(this, b) { key ->
+                    reader?.jump(key)
+                    b.prefs.getString("clip$key", null)?.let { epub?.go(Place.parse(it)) }
+                }
         notebook = pad
         pad.penOnly = settings.getBoolean("pen", false)
         (pad.parent as? ViewGroup)?.removeView(pad)
@@ -973,7 +1023,7 @@ class MainActivity : Activity() {
                     palette()
                 }
             )
-            pens.addView(icon(Icon.LASSO, "Clip") { pdf.beginClip() })
+            pens.addView(icon(Icon.LASSO, "Clip") { reader?.beginClip() ?: epub?.beginClip() })
             pens.gap(8)
             pens.addView(View(this).apply { setBackgroundColor(0xffd5dad6.toInt()) }, dp(1), dp(25))
             pens.gap(8)
@@ -1105,6 +1155,10 @@ class MainActivity : Activity() {
             hideTools()
             return
         }
+        epub?.let {
+            epubTools(it)
+            return
+        }
         val pdf = reader ?: return
         val b = pdf.book
         val rail =
@@ -1181,6 +1235,10 @@ class MainActivity : Activity() {
             dp(48),
         )
         tool(Icon.CHEVRON_RIGHT, "Next page") { pdf.turn(1) }
+        attachRail(rail)
+    }
+
+    private fun attachRail(rail: LinearLayout) {
         root.addView(
             rail,
             FrameLayout.LayoutParams(wrap, wrap, Gravity.CENTER_VERTICAL or Gravity.END).apply {
@@ -1190,6 +1248,204 @@ class MainActivity : Activity() {
         rail.alpha = 0f
         rail.translationX = dp(8).toFloat()
         rail.animate().alpha(1f).translationX(0f).setDuration(160).start()
+    }
+
+    private fun epubTools(view: EpubReader) {
+        val b = view.book
+        val rail =
+            row(true).apply {
+                background = shape(Color.WHITE, 28)
+                elevation = dp(7).toFloat()
+                setPadding(dp(6), dp(6), dp(6), dp(6))
+                gravity = Gravity.CENTER
+            }
+        tools = rail
+        fun tool(symbol: Icon, name: String, active: Boolean = false, go: () -> Unit) {
+            rail.addView(
+                icon(symbol, name, active) {
+                    hideTools()
+                    go()
+                },
+                dp(48),
+                dp(48),
+            )
+        }
+        tool(Icon.LIBRARY, "Library") { library() }
+        if (view.history.isNotEmpty())
+            tool(Icon.UNDO_2, "Return to passage") {
+                view.go(view.history.removeLast(), remember = false)
+            }
+        tool(Icon.LIST, "Contents") {
+            val entries = view.contents
+            choose("Contents", entries.map { it.title }) {
+                val link = entries[it]
+                view.go(Place(link.index), link.fragment)
+            }
+        }
+        tool(Icon.SEARCH, "Search book") {
+            prompt("Search book") { query ->
+                if (query.isNotBlank()) {
+                    toast("Searching this book…")
+                    view.search(query) { hits ->
+                        if (hits.isEmpty()) toast("No matches")
+                        else
+                            choose("Search results", hits.map { it.first }) {
+                                view.go(hits[it].second, match = query.length)
+                            }
+                    }
+                }
+            }
+        }
+        tool(
+            if (view.marked) Icon.BOOKMARK_CHECK else Icon.BOOKMARK,
+            if (view.marked) "Remove bookmark" else "Save bookmark",
+            view.marked,
+        ) {
+            view.toggleMark()
+        }
+        tool(Icon.COLUMNS_2, if (notebook == null) "Study" else "Read", notebook != null) {
+            b.prefs.edit().putBoolean("study", notebook == null).apply()
+            workspace()
+        }
+        tool(Icon.SLIDERS_HORIZONTAL, "Reading appearance") { appearance(view) }
+        tool(Icon.CHEVRON_LEFT, "Previous page") { view.turn(-1) }
+        tool(Icon.CHEVRON_RIGHT, "Next page") { view.turn(1) }
+        val bar =
+            PageScrubber(this, (b.progressFraction * 100).toInt(), 101, view.night, true) {
+                view.seek(it)
+            }
+        bar.contentDescription = "Browse book"
+        scrubber = bar
+        (view.parent as? FrameLayout)?.addView(
+            bar,
+            FrameLayout.LayoutParams(fill, dp(48), Gravity.BOTTOM),
+        )
+        attachRail(rail)
+    }
+
+    private fun appearance(view: EpubReader) {
+        val prefs = view.book.prefs
+        panel("Reading appearance") { dialog ->
+            fun options(key: String, labels: List<String>, default: Int = 0) {
+                val group =
+                    row().apply {
+                        background = shape(paper, 14)
+                        setPadding(dp(3), dp(3), dp(3), dp(3))
+                    }
+                fun draw() {
+                    group.removeAllViews()
+                    labels.forEachIndexed { i, name ->
+                        val active = prefs.getInt(key, default) == i
+                        group.addView(
+                            action(name, active) {
+                                    prefs.edit().putInt(key, i).apply()
+                                    draw()
+                                    view.refresh()
+                                }
+                                .apply {
+                                    isSelected = active
+                                    setPadding(0, 0, 0, 0)
+                                    if (active) {
+                                        background = shape(Color.WHITE, 12)
+                                        elevation = dp(1).toFloat()
+                                    }
+                                },
+                            LinearLayout.LayoutParams(0, dp(48), 1f),
+                        )
+                    }
+                }
+                draw()
+                addView(group, fill, wrap)
+                gap(16)
+            }
+            options("face", listOf("Serif", "Sans", "Mono"))
+            options("theme", listOf("Paper", "Sepia", "Night", "White"))
+            fun setting(
+                key: String,
+                name: String,
+                default: Int,
+                min: Int,
+                max: Int,
+                step: Int,
+                suffix: String,
+            ) {
+                val value = label("", 16, green).apply { gravity = Gravity.CENTER }
+                fun adjust(delta: Int) {
+                    val n = (prefs.getInt(key, default) + delta).coerceIn(min, max)
+                    value.text = "$n$suffix"
+                    if (delta != 0) {
+                        prefs.edit().putInt(key, n).apply()
+                        view.refresh()
+                    }
+                }
+                adjust(0)
+                addView(
+                    row().apply {
+                        addView(label(name))
+                        space()
+                        addView(
+                            action("−") { adjust(-step) }
+                                .apply { contentDescription = "Decrease $name" }
+                        )
+                        addView(value, dp(74), dp(48))
+                        addView(
+                            action("+") { adjust(step) }
+                                .apply { contentDescription = "Increase $name" }
+                        )
+                    },
+                    fill,
+                    dp(58),
+                )
+            }
+            setting("size", "Font size", 21, 14, 40, 1, "")
+            setting("leading", "Line spacing", 155, 115, 215, 10, "%")
+            setting("margin", "Margins", 38, 14, 94, 8, "")
+            gap(12)
+            addView(
+                item("Highlights", Icon.HIGHLIGHTER, arrow = true) {
+                    val notes = view.highlights.toList()
+                    if (notes.isEmpty()) toast("Select text in the book and choose Highlight")
+                    else {
+                        dialog.dismiss()
+                        choose("Highlights", notes.map { it.excerpt }) { index ->
+                            val note = notes[index]
+                            choose(note.excerpt, listOf("Open passage", "Remove highlight")) {
+                                if (it == 0) view.go(note.place) else view.removeHighlight(note)
+                            }
+                        }
+                    }
+                },
+                fill,
+                dp(56),
+            )
+            addView(
+                item("Bookmarks", Icon.BOOKMARK, arrow = true) {
+                    val marks = view.marks
+                    if (marks.isEmpty()) toast("No saved passages")
+                    else {
+                        dialog.dismiss()
+                        choose(
+                            "Bookmarks",
+                            marks.map {
+                                "Section ${it.chapter+1}   ·   ${prefs.getString("excerpt$it","Saved passage")}"
+                            },
+                        ) {
+                            view.go(marks[it])
+                        }
+                    }
+                },
+                fill,
+                dp(56),
+            )
+            addView(
+                item("Reading preferences", Icon.SETTINGS, arrow = true) {
+                    dialog.dismiss()
+                    preferences()
+                },
+                fill,
+                dp(56),
+            )
+        }
     }
 
     fun update() {

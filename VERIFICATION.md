@@ -49,3 +49,9 @@ Record each layer as passed, failed or untested. A release decision needs the ap
 The tablet journey compares nine stable regions of the actual UI with the reviewed Android captures in `verification/reference/`. Use the 320 dpi profile with default font scale, English, gesture navigation and default Folio preferences. The crops omit system status icons and generated fixture titles. They cover library navigation, preferences, reading tools, the rail, study controls and both shelf layouts. These checks detect regressions against the native UI. Review design changes separately against Penna before replacing any reference.
 
 Run `uv run --with pillow verification/visual.py .verification/tablet-<run>` to recheck a capture directory. Differences over 31 grayscale levels on more than 130 pixels in a region fail and write a diff PNG beside the captures. The threshold catches a missing Study icon while allowing small rendering variations.
+
+## EPUB checks
+
+On the disposable API 35 tablet, run `uv run --with pillow verification/epub_tablet.py` after the PDF journey. It imports the generated EPUB through Files. It checks a local diagram, a cross-section link and return, horizontal turns, Study reflow, type and theme changes, text selection, saved highlight, notebook clipping, restart, search, portrait and contents navigation. The script compares the visible reading pane before and after restart and leaves the book in the library.
+
+The JVM suite exercises both navigation formats, ordering, relative paths, active markup removal, diagram offsets, progress and unsupported fixed layout. To check the pagination asset, run `tsc -p app/src/main/typescript` and `git diff --exit-code -- app/src/main/assets/paginate.js`. Device font metrics, WebView version and language can affect page counts and text selection. Use the same emulator profile for screenshot comparisons.

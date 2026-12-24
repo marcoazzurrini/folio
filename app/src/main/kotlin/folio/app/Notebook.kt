@@ -321,7 +321,12 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
                     c.drawBitmap(item.bitmap, null, b, paint)
                     paint.color = green
                     paint.textSize = 13f
-                    c.drawText("↗  Page " + (item.page + 1), b.left + 4, b.bottom + 17, paint)
+                    c.drawText(
+                        if (book.epub) "↗  Passage" else "↗  Page " + (item.page + 1),
+                        b.left + 4,
+                        b.bottom + 17,
+                        paint,
+                    )
                 }
             }
         }
