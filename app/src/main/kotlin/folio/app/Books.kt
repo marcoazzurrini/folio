@@ -86,7 +86,7 @@ fun Context.importBook(uri: Uri?): Book {
             }
         book.renderer().use { pdf ->
             require(pdf.pageCount > 0)
-            val cover = pdf.bitmap(0, 480)
+            val cover = if (uri == null) guideCover() else pdf.bitmap(0, 480)
             File(book.dir, "cover.png").outputStream().use {
                 cover.compress(Bitmap.CompressFormat.PNG, 100, it)
             }
@@ -99,6 +99,31 @@ fun Context.importBook(uri: Uri?): Book {
         book.dir.deleteRecursively()
         throw e
     }
+}
+
+private fun guideCover(): Bitmap {
+    val cover = Bitmap.createBitmap(480, 650, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(cover)
+    canvas.drawColor(0xff103f39.toInt())
+    val brush =
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = paper
+            typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+            textSize = 62f
+        }
+    canvas.drawText("A field guide", 36f, 92f, brush)
+    canvas.drawText("to Folio", 36f, 159f, brush)
+    brush.typeface = Typeface.DEFAULT_BOLD
+    brush.textSize = 16f
+    brush.color = 0xffa3e6cf.toInt()
+    canvas.drawText("R E A D I N G     /     S T U D Y", 38f, 210f, brush)
+    brush.style = Paint.Style.STROKE
+    brush.strokeWidth = 1.6f
+    repeat(48) {
+        canvas.rotate(3.75f, 240f, 442f)
+        canvas.drawOval(56f, 355f, 424f, 529f, brush)
+    }
+    return cover
 }
 
 private fun sample(file: File) {
@@ -123,7 +148,7 @@ private fun sample(file: File) {
                 "Finding your way back" to
                     listOf(
                         "Tap a clipped figure with your finger to revisit its page.",
-                        "Use the star to mark a page, then open Bookmarks.",
+                        "Tap the bookmark icon to save a page, then tap the list.",
                         "Choose Library to import another PDF from Files.",
                         "Your pages and notes stay on this tablet.",
                     ),

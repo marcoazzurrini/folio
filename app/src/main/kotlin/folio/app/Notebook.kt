@@ -295,7 +295,29 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
                 is Entry.Clip -> {
                     paint.style = Paint.Style.FILL
                     paint.color = Color.WHITE
-                    c.drawRect(b.left, b.top, b.right, b.bottom + 24, paint)
+                    c.drawRoundRect(
+                        b.left - 6,
+                        b.top - 6,
+                        b.right + 6,
+                        b.bottom + 26,
+                        10f,
+                        10f,
+                        paint,
+                    )
+                    paint.color = 0xffc7dad4.toInt()
+                    paint.style = Paint.Style.STROKE
+                    paint.strokeWidth = 1f
+                    c.drawRoundRect(
+                        b.left - 6,
+                        b.top - 6,
+                        b.right + 6,
+                        b.bottom + 26,
+                        10f,
+                        10f,
+                        paint,
+                    )
+                    paint.style = Paint.Style.FILL
+                    paint.color = Color.WHITE
                     c.drawBitmap(item.bitmap, null, b, paint)
                     paint.color = green
                     paint.textSize = 13f

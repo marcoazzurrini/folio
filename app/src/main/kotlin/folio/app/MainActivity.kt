@@ -41,7 +41,8 @@ class MainActivity : Activity() {
             text = s
             textSize = size.toFloat()
             setTextColor(col)
-            typeface = if (serif) Typeface.SERIF else Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            typeface =
+                if (serif) Typeface.SERIF else Typeface.create("sans-serif-medium", Typeface.NORMAL)
             gravity = Gravity.CENTER_VERTICAL
         }
 
@@ -49,6 +50,7 @@ class MainActivity : Activity() {
         LinearLayout(this).apply {
             orientation = if (vertical) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            clipChildren = false
         }
 
     private fun LinearLayout.space() =
@@ -128,7 +130,8 @@ class MainActivity : Activity() {
 
     // API 33+ uses the dispatcher registered in onCreate. Older devices need this callback.
     @android.annotation.SuppressLint("GestureBackNavigation")
-    @Deprecated("Legacy back on API 31 and 32") override fun onBackPressed() = navigateBack()
+    @Deprecated("Legacy back on API 31 and 32")
+    override fun onBackPressed() = navigateBack()
 
     private fun navigateBack() {
         when {
@@ -145,12 +148,126 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun choose(title: String, items: List<String>, select: (Int) -> Unit) {
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setItems(items.toTypedArray()) { _, n -> select(n) }
-            .setNegativeButton("Cancel", null)
-            .show()
+    private val symbols by lazy { resources.getFont(R.font.lucide) }
+
+    private fun TextView.prefix(symbol: Icon): TextView = apply {
+        contentDescription = text
+        text =
+            android.text.SpannableString(symbol.glyph + "  " + text).apply {
+                setSpan(android.text.style.TypefaceSpan(symbols), 0, 1, 0)
+                setSpan(android.text.style.RelativeSizeSpan(1.2f), 0, 1, 0)
+            }
+    }
+
+    private fun icon(symbol: Icon, name: String, active: Boolean = false, go: () -> Unit) =
+        action(symbol.glyph, active, run = go).apply {
+            typeface = symbols
+            textSize = 21f
+            includeFontPadding = false
+            setPadding(0, 0, 0, 0)
+            contentDescription = name
+            tooltipText = name
+            isSelected = active
+        }
+
+    private fun glyph(symbol: Icon, color: Int = ink, size: Int = 20) =
+        label(symbol.glyph, size, color).apply {
+            typeface = symbols
+            gravity = Gravity.CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }
+
+    private fun item(
+        title: String,
+        symbol: Icon?,
+        selected: Boolean = false,
+        arrow: Boolean = false,
+        go: () -> Unit,
+    ) =
+        row().apply {
+            val color = if (selected) green else ink
+            setPadding(dp(16), 0, dp(16), 0)
+            background =
+                android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x22156d60),
+                    shape(if (selected) mint else Color.TRANSPARENT, 12),
+                    shape(Color.WHITE, 12),
+                )
+            if (symbol != null) {
+                addView(glyph(symbol, if (arrow) green else color))
+                gap(16)
+            }
+            addView(
+                label(title, 16, color).apply {
+                    maxLines = 2
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                },
+                LinearLayout.LayoutParams(0, wrap, 1f),
+            )
+            if (arrow) addView(glyph(Icon.CHEVRON_RIGHT, muted, 15))
+            isFocusable = true
+            isSelected = selected
+            setOnClickListener { go() }
+        }
+
+    private fun panel(title: String, body: LinearLayout.(Dialog) -> Unit): Dialog {
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        val box =
+            row(true).apply {
+                background = shape(Color.WHITE, 24)
+                setPadding(dp(26), dp(22), dp(26), dp(22))
+                addView(
+                    row().apply {
+                        addView(
+                            label(title, 31, ink, true).apply {
+                                maxLines = 2
+                                ellipsize = android.text.TextUtils.TruncateAt.END
+                            },
+                            LinearLayout.LayoutParams(0, wrap, 1f),
+                        )
+                        addView(icon(Icon.X, "Close") { dialog.dismiss() })
+                    },
+                    fill,
+                    wrap,
+                )
+                gap(14)
+                body(dialog)
+            }
+        dialog.setContentView(ScrollView(this).apply { addView(box, fill, wrap) })
+        dialog.window!!.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setGravity(Gravity.END or Gravity.CENTER_VERTICAL)
+            attributes =
+                attributes.apply {
+                    x = dp(28)
+                    dimAmount = .16f
+                }
+            setLayout(minOf(dp(490), resources.displayMetrics.widthPixels - dp(56)), wrap)
+            setWindowAnimations(R.style.FolioPanel)
+        }
+        dialog.show()
+        return dialog
+    }
+
+    private fun choose(
+        title: String,
+        items: List<String>,
+        icons: List<Icon> = emptyList(),
+        select: (Int) -> Unit,
+    ) {
+        panel(title) { dialog ->
+            items.forEachIndexed { n, name ->
+                addView(
+                    item(name, icons.getOrNull(n), arrow = true) {
+                        dialog.dismiss()
+                        select(n)
+                    },
+                    fill,
+                    dp(60),
+                )
+            }
+        }
     }
 
     private fun prompt(
@@ -159,18 +276,41 @@ class MainActivity : Activity() {
         numeric: Boolean = false,
         done: (String) -> Unit,
     ) {
-        val edit =
-            EditText(this).apply {
-                if (numeric) inputType = 2
-                setText(current)
-                selectAll()
+        panel(title) { dialog ->
+            val edit =
+                EditText(this@MainActivity).apply {
+                    if (numeric) inputType = 2
+                    setSingleLine()
+                    setText(current)
+                    setTextColor(ink)
+                    background = shape(paper, 14)
+                    setPadding(dp(16), 0, dp(16), 0)
+                    selectAll()
+                }
+            addView(edit, fill, dp(56))
+            gap(18)
+            fun accept() {
+                dialog.dismiss()
+                done(edit.text.toString().trim())
             }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(edit)
-            .setPositiveButton("OK") { _, _ -> done(edit.text.toString().trim()) }
-            .setNegativeButton("Cancel", null)
-            .show()
+            addView(
+                row().apply {
+                    space()
+                    addView(action("Cancel") { dialog.dismiss() })
+                    addView(action("OK", primary = true) { accept() })
+                },
+                fill,
+                wrap,
+            )
+            edit.setOnEditorActionListener { _, _, _ ->
+                accept()
+                true
+            }
+            edit.requestFocus()
+            dialog.window?.setSoftInputMode(
+                WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+            )
+        }
     }
 
     private fun books() =
@@ -212,7 +352,7 @@ class MainActivity : Activity() {
         fun brand() =
             row().apply {
                 addView(
-                    ImageView(this@MainActivity).apply { setImageResource(R.drawable.folio) },
+                    ImageView(this@MainActivity).apply { setImageResource(R.drawable.mark) },
                     dp(35),
                     dp(35),
                 )
@@ -223,25 +363,28 @@ class MainActivity : Activity() {
             val side =
                 row(true).apply {
                     gravity = Gravity.TOP
-                    setPadding(dp(20), dp(32), dp(20), dp(24))
+                    setPadding(dp(24), dp(20), dp(24), dp(24))
                     setBackgroundColor(0xffedeee9.toInt())
                     addView(brand())
-                    gap(36)
+                    gap(28)
                     tabs.forEachIndexed { j, name ->
                         if (j == 4) {
                             gap(24)
                             addView(label("  COLLECTIONS", 12, muted))
                             gap(12)
                         }
+                        val symbol =
+                            listOf(Icon.LIBRARY, Icon.HEART, Icon.NOTEBOOK_PEN, Icon.CIRCLE_CHECK)
+                                .getOrElse(j) { Icon.FOLDER }
                         addView(
-                            action(name, name == filter) {
-                                    filter = name
-                                    library()
-                                }
-                                .apply { gravity = Gravity.CENTER_VERTICAL },
+                            item(name, symbol, name == filter) {
+                                filter = name
+                                library()
+                            },
                             fill,
-                            dp(52),
+                            dp(50),
                         )
+                        gap(5)
                     }
                 }
             shell.addView(
@@ -249,39 +392,53 @@ class MainActivity : Activity() {
                     setBackgroundColor(0xffedeee9.toInt())
                     addView(side)
                 },
-                dp(246),
+                dp(280),
                 fill,
             )
         }
         val content =
             row(true).apply {
                 gravity = Gravity.TOP
-                setPadding(dp(44), dp(26), dp(44), dp(36))
+                setPadding(
+                    dp(if (landscape) 60 else 46),
+                    dp(20),
+                    dp(if (landscape) 60 else 46),
+                    dp(36),
+                )
             }
         shell.addView(
             ScrollView(this).apply { addView(content) },
             LinearLayout.LayoutParams(0, fill, 1f),
         )
         if (!landscape) {
-            content.addView(brand())
-            content.gap(20)
+            content.addView(
+                row().apply {
+                    addView(
+                        icon(Icon.MENU, "Collections") {
+                            choose("Collections", tabs) {
+                                filter = tabs[it]
+                                library()
+                            }
+                        }
+                    )
+                    gap(14)
+                    addView(brand())
+                    space()
+                    addView(icon(Icon.SETTINGS, "Settings") { preferences() })
+                },
+                fill,
+                wrap,
+            )
+            content.gap(26)
         }
         val header = row()
-        if (!landscape)
-            header.addView(
-                action("☰") {
-                    choose("Collections", tabs) {
-                        filter = tabs[it]
-                        library()
-                    }
-                }
-            )
         header.addView(
-            label(filter, 40, ink, true).apply { maxLines = 1 },
+            label(filter, 44, ink, true).apply { maxLines = 1 },
             LinearLayout.LayoutParams(0, wrap, 1f),
         )
+        if (landscape) header.addView(icon(Icon.SETTINGS, "Settings") { preferences() })
         header.addView(
-            action("Search") {
+            icon(Icon.SEARCH, "Search") {
                 prompt("Find a book") { q ->
                     val result = all.filter { it.title.contains(q, true) }
                     if (result.isEmpty()) toast("No matching titles")
@@ -289,8 +446,8 @@ class MainActivity : Activity() {
                 }
             }
         )
-        header.addView(action("Settings") { preferences() })
-        header.gap(8)
+
+        header.gap(14)
         header.addView(
             action(if (importing) "Opening…" else "＋ Add PDF", primary = true) {
                 if (!importing)
@@ -304,14 +461,14 @@ class MainActivity : Activity() {
             }
         )
         content.addView(header, fill, wrap)
-        content.gap(30)
+        content.gap(32)
         if (visible.isEmpty()) {
             content.gap(72)
             content.addView(
                 row(true).apply {
                     gravity = Gravity.CENTER
                     addView(
-                        ImageView(this@MainActivity).apply { setImageResource(R.drawable.folio) },
+                        ImageView(this@MainActivity).apply { setImageResource(R.drawable.mark) },
                         dp(92),
                         dp(92),
                     )
@@ -363,22 +520,40 @@ class MainActivity : Activity() {
         content.addView(label("Continue reading", 21))
         content.gap(18)
         val hero = row()
-        hero.addView(cover(latest), dp(155), dp(207))
-        hero.gap(30)
+        hero.addView(cover(latest), dp(165), dp(224))
+        hero.gap(32)
         hero.addView(
             row(true).apply {
-                addView(label("PAGE ${latest.page+1}   /   ${latest.count}", 13, green))
+                addView(label("P D F      /      ${latest.count}  PAGES", 12, muted))
                 gap(8)
-                addView(label(latest.title, 31, ink, true).apply { maxLines = 2 })
+                addView(label(latest.title, 33, ink, true).apply { maxLines = 2 })
                 gap(14)
-                addView(progress(latest), dp(290), dp(5))
+                addView(
+                    row().apply {
+                        addView(progress(latest), dp(240), dp(4))
+                        gap(16)
+                        addView(
+                            label(
+                                "${latest.page+1} of ${latest.count}    ·    ${percent(latest)}%",
+                                14,
+                                muted,
+                            )
+                        )
+                    }
+                )
                 gap(18)
                 addView(
                     row().apply {
-                        addView(action("Resume", primary = true) { open(latest) })
+                        addView(
+                            action("Resume", primary = true) { open(latest) }.prefix(Icon.BOOK_OPEN)
+                        )
                         gap(8)
-                        addView(action("Study") { open(latest, true) })
-                        addView(action("•••") { organize(latest) })
+                        addView(
+                            action("Study") { open(latest, true) }
+                                .prefix(Icon.NOTEBOOK_PEN)
+                                .apply { setTextColor(green) }
+                        )
+                        addView(icon(Icon.ELLIPSIS, "Book options") { organize(latest) })
                     }
                 )
             },
@@ -388,31 +563,106 @@ class MainActivity : Activity() {
         content.gap(32)
         content.addView(View(this).apply { setBackgroundColor(0xffdfe1db.toInt()) }, fill, dp(1))
         content.gap(22)
-        content.addView(label("All books   ·   ${visible.size}", 21))
-        content.gap(18)
+        val list = settings.getBoolean("list", false)
+        val sort = settings.getInt("sort", 0)
+        val sorts = listOf("Recently opened", "Title", "Reading progress")
+        content.addView(
+            row().apply {
+                addView(label("All books", 21))
+                gap(12)
+                addView(label(visible.size.toString(), 16, muted))
+                space()
+                addView(
+                    action(sorts[sort]) {
+                        choose("Sort books", sorts) {
+                            settings.edit().putInt("sort", it).apply()
+                            library()
+                        }
+                    }
+                )
+                addView(glyph(Icon.CHEVRON_DOWN, muted, 15))
+                gap(14)
+                addView(
+                    icon(Icon.LAYOUT_GRID, "Grid", !list) {
+                        settings.edit().putBoolean("list", false).apply()
+                        library()
+                    }
+                )
+                gap(8)
+                addView(
+                    icon(Icon.LIST, "List", list) {
+                        settings.edit().putBoolean("list", true).apply()
+                        library()
+                    }
+                )
+            },
+            fill,
+            wrap,
+        )
+        content.gap(30)
+        val shelf =
+            when (sort) {
+                1 -> visible.sortedBy { it.title.lowercase() }
+                2 -> visible.sortedByDescending { percent(it) }
+                else -> visible
+            }
+        if (list) {
+            shelf.forEach { book ->
+                content.addView(
+                    row().apply {
+                        addView(cover(book), dp(66), dp(90))
+                        gap(22)
+                        addView(
+                            row(true).apply {
+                                addView(label(book.title, 21, ink, true))
+                                gap(10)
+                                addView(
+                                    label(
+                                        "Page ${book.page+1} of ${book.count}    ·    ${percent(book)}% read",
+                                        14,
+                                        muted,
+                                    )
+                                )
+                            },
+                            LinearLayout.LayoutParams(0, wrap, 1f),
+                        )
+                        addView(icon(Icon.ELLIPSIS, "Book options") { organize(book) })
+                        setOnClickListener { open(book) }
+                    },
+                    fill,
+                    dp(120),
+                )
+            }
+            return
+        }
         val cols = if (landscape) 5 else 4
-        visible.chunked(cols).forEach { group ->
+        val width =
+            (resources.configuration.screenWidthDp -
+                (if (landscape) 400 else 92) -
+                (cols - 1) * 32) / cols
+        shelf.chunked(cols).forEach { group ->
             val cells = row().apply { gravity = Gravity.TOP }
             for (j in 0 until cols) {
                 val cell =
                     row(true).apply {
                         gravity = Gravity.TOP
-                        setPadding(0, 0, dp(20), dp(25))
+                        setPadding(0, 0, 0, dp(32))
                     }
                 group.getOrNull(j)?.let { b ->
-                    cell.addView(cover(b), fill, dp(222))
+                    cell.addView(cover(b), fill, dp((width * 1.36f).toInt().coerceAtLeast(100)))
                     cell.gap(12)
                     cell.addView(progress(b), fill, dp(3))
                     cell.gap(9)
                     cell.addView(label(b.title, 16).apply { maxLines = 2 })
                     cell.gap(4)
-                    cell.addView(label("Page ${b.page+1} of ${b.count}", 14, muted))
+                    cell.addView(label("${percent(b)}% read", 14, muted))
                     cell.setOnClickListener { open(b) }
                     cell.setOnLongClickListener {
                         organize(b)
                         true
                     }
                 }
+                if (j > 0) cells.gap(32)
                 cells.addView(cell, LinearLayout.LayoutParams(0, wrap, 1f))
             }
             content.addView(cells, fill, wrap)
@@ -421,7 +671,9 @@ class MainActivity : Activity() {
 
     private fun cover(b: Book) =
         ImageView(this).apply {
-            setBackgroundColor(Color.WHITE)
+            background = shape(Color.WHITE, 5)
+            clipToOutline = true
+            scaleType = ImageView.ScaleType.CENTER_CROP
             elevation = dp(3).toFloat()
             contentDescription = b.title
             setOnClickListener { open(b) }
@@ -435,11 +687,18 @@ class MainActivity : Activity() {
             }
         }
 
+    private fun percent(b: Book) = 100 * (b.page + 1) / b.count
+
     private fun progress(b: Book) =
-        ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = b.count
-            progress = b.page + 1
-            progressTintList = android.content.res.ColorStateList.valueOf(green)
+        FrameLayout(this).apply {
+            background = shape(0xffdedfd9.toInt(), 2)
+            addView(View(this@MainActivity).apply { background = shape(green, 2) }, 0, fill)
+            addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val bar = getChildAt(0)
+                val amount = (width.toLong() * (b.page + 1) / b.count).toInt()
+                if (bar.layoutParams.width != amount)
+                    bar.layoutParams = FrameLayout.LayoutParams(amount, fill)
+            }
         }
 
     private fun organize(b: Book) {
@@ -469,41 +728,111 @@ class MainActivity : Activity() {
                         library()
                     }
                 else ->
-                    AlertDialog.Builder(this)
-                        .setTitle("Delete book and notes?")
-                        .setMessage(
-                            "This deletes the imported copy and its entire notebook. The original PDF stays in Files."
+                    panel("Delete book and notes?") { dialog ->
+                        addView(
+                            label(
+                                "This deletes the imported copy and its entire notebook. The original PDF stays in Files.",
+                                16,
+                                muted,
+                            )
                         )
-                        .setNegativeButton("Cancel", null)
-                        .setPositiveButton("Delete") { _, _ ->
-                            b.dir.deleteRecursively()
-                            deleteSharedPreferences(b.id)
-                            library()
-                        }
-                        .show()
+                        gap(24)
+                        addView(
+                            row().apply {
+                                space()
+                                addView(action("Cancel") { dialog.dismiss() })
+                                addView(
+                                    action("Delete", primary = true) {
+                                            dialog.dismiss()
+                                            b.dir.deleteRecursively()
+                                            deleteSharedPreferences(b.id)
+                                            library()
+                                        }
+                                        .apply { background = shape(0xffa13727.toInt(), 24) }
+                                )
+                            },
+                            fill,
+                            wrap,
+                        )
+                    }
             }
         }
     }
 
     private fun preferences() {
-        val keys = listOf("vertical", "right", "pen", "spread")
-        val values = keys.map { settings.getBoolean(it, it == "spread") }.toBooleanArray()
-        AlertDialog.Builder(this)
-            .setTitle("Reading preferences")
-            .setMultiChoiceItems(
-                arrayOf(
-                    "Vertical page turns",
-                    "Notebook on the right",
-                    "Only draw with a stylus",
-                    "Two-page landscape reading",
-                ),
-                values,
-            ) { _, i, on ->
-                settings.edit().putBoolean(keys[i], on).apply()
+        panel("Reading preferences") { dialog ->
+            addView(label("TURN PAGES", 12, muted).apply { letterSpacing = .12f })
+            gap(14)
+            val group =
+                row().apply {
+                    background = shape(paper, 14)
+                    setPadding(dp(3), dp(3), dp(3), dp(3))
+                }
+            val hint = label("", 15, muted)
+            fun refresh(vertical: Boolean) {
+                group.removeAllViews()
+                listOf("Horizontal", "Vertical").forEachIndexed { i, name ->
+                    val active = vertical == (i == 1)
+                    group.addView(
+                        action(name, active) {
+                                settings.edit().putBoolean("vertical", i == 1).apply()
+                                refresh(i == 1)
+                            }
+                            .apply {
+                                isSelected = active
+                                if (active) {
+                                    background = shape(Color.WHITE, 12)
+                                    elevation = dp(1).toFloat()
+                                }
+                            },
+                        LinearLayout.LayoutParams(0, dp(48), 1f),
+                    )
+                }
+                hint.text =
+                    if (vertical) "Swipe up for the next page, down for the previous one."
+                    else "Swipe left for the next page, right for the previous one."
             }
-            .setPositiveButton("Done", null)
-            .setOnDismissListener { if (reader != null) workspace() }
-            .show()
+            refresh(settings.getBoolean("vertical", false))
+            addView(group, fill, wrap)
+            gap(18)
+            addView(hint)
+            gap(22)
+            addView(View(this@MainActivity).apply { setBackgroundColor(mint) }, fill, dp(1))
+            gap(10)
+            fun option(key: String, name: String, symbol: Icon) {
+                val toggle =
+                    Switch(this@MainActivity).apply {
+                        isChecked = settings.getBoolean(key, key == "spread")
+                        contentDescription = name
+                        thumbDrawable = shape(Color.WHITE, 11).apply { setSize(dp(21), dp(21)) }
+                        trackDrawable =
+                            shape(green, 14).apply {
+                                setSize(dp(46), dp(27))
+                                setPadding(dp(3), dp(3), dp(3), dp(3))
+                            }
+                        switchMinWidth = dp(48)
+                        splitTrack = false
+                        thumbTintList = android.content.res.ColorStateList.valueOf(Color.WHITE)
+                        trackTintList =
+                            android.content.res.ColorStateList(
+                                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                                intArrayOf(green, 0xffd5dad6.toInt()),
+                            )
+                        setOnCheckedChangeListener { _, v ->
+                            settings.edit().putBoolean(key, v).apply()
+                        }
+                    }
+                addView(
+                    item(name, symbol) { toggle.toggle() }.apply { addView(toggle) },
+                    fill,
+                    dp(64),
+                )
+            }
+            option("right", "Notebook on the right", Icon.HAND)
+            option("pen", "Only draw with a stylus", Icon.PEN_LINE)
+            option("spread", "Two-page landscape reading", Icon.BOOK_OPEN)
+            dialog.setOnDismissListener { if (reader != null) workspace() }
+        }
     }
 
     @Deprecated("System file picker")
@@ -568,25 +897,42 @@ class MainActivity : Activity() {
         val notes = FrameLayout(this)
         notes.addView(pad, fill, fill)
         val top = row()
-        top.addView(action("‹  Library") { library() })
-        top.space()
-        top.addView(action("Clip") { pdf.beginClip() })
-        top.addView(action("Undo") { pad.step(false) })
-        top.addView(action("Redo") { pad.step(true) })
-        top.addView(
-            action("Export") {
-                startActivityForResult(
-                    Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/pdf"
-                        putExtra(Intent.EXTRA_TITLE, b.title + " - Notes.pdf")
-                    },
-                    13,
-                )
+        top.setPadding(dp(24), dp(16), dp(24), 0)
+        val menu =
+            row().apply {
+                addView(glyph(Icon.NOTEBOOK_PEN))
+                gap(18)
+                addView(label("Notebook", 17))
+                gap(10)
+                addView(glyph(Icon.CHEVRON_DOWN, muted, 15))
+                minimumHeight = dp(48)
+                isFocusable = true
+                setOnClickListener {
+                    choose(
+                        "Notebook",
+                        listOf("Library", "Home", "Export"),
+                        listOf(Icon.LIBRARY, Icon.HOUSE, Icon.FILE_OUTPUT),
+                    ) {
+                        when (it) {
+                            0 -> library()
+                            1 -> pad.home()
+                            2 ->
+                                startActivityForResult(
+                                    Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                        addCategory(Intent.CATEGORY_OPENABLE)
+                                        type = "application/pdf"
+                                        putExtra(Intent.EXTRA_TITLE, b.title + " - Notes.pdf")
+                                    },
+                                    13,
+                                )
+                        }
+                    }
+                }
             }
-        )
-        top.addView(action("Home") { pad.home() })
-        top.background = shape(0xeefdfcf8.toInt(), 0)
+        top.addView(menu)
+        top.space()
+        top.addView(icon(Icon.UNDO_2, "Undo") { pad.step(false) })
+        top.addView(icon(Icon.REDO_2, "Redo") { pad.step(true) })
         notes.addView(
             HorizontalScrollView(this).apply {
                 isFillViewport = true
@@ -603,7 +949,7 @@ class MainActivity : Activity() {
         fun palette() {
             pens.removeAllViews()
             pens.addView(
-                action("Pen", !pad.erasing && pad.size < 5) {
+                icon(Icon.PEN_TOOL, "Pen", !pad.erasing && pad.size < 5) {
                     pad.erasing = false
                     pad.size = 2.4f
                     pad.color = ink
@@ -611,7 +957,7 @@ class MainActivity : Activity() {
                 }
             )
             pens.addView(
-                action("Highlight", !pad.erasing && pad.size > 5) {
+                icon(Icon.HIGHLIGHTER, "Highlight", !pad.erasing && pad.size > 5) {
                     pad.erasing = false
                     pad.size = 16f
                     pad.color = 0x77ffbc18
@@ -619,39 +965,71 @@ class MainActivity : Activity() {
                 }
             )
             pens.addView(
-                action("Erase", pad.erasing) {
+                icon(Icon.ERASER, "Erase", pad.erasing) {
                     pad.erasing = true
                     palette()
                 }
             )
-            for (col in listOf(ink, green, 0xffbb5031.toInt())) {
+            pens.addView(icon(Icon.LASSO, "Clip") { pdf.beginClip() })
+            pens.gap(8)
+            pens.addView(View(this).apply { setBackgroundColor(0xffd5dad6.toInt()) }, dp(1), dp(25))
+            pens.gap(8)
+            for (col in listOf(ink, green, 0xffcb5634.toInt())) {
+                val selected = !pad.erasing && col == pad.color
+                val name =
+                    when (col) {
+                        green -> "Teal"
+                        ink -> "Black"
+                        else -> "Rust"
+                    }
                 pens.addView(
-                    action(if (col == pad.color && !pad.erasing) "◉" else "●") {
+                    FrameLayout(this).apply {
+                        isSelected = selected
+                        isFocusable = true
+                        contentDescription = name
+                        tooltipText = name
+                        addView(
+                            View(this@MainActivity).apply { background = shape(col, 12) },
+                            FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER),
+                        )
+                        if (selected)
+                            addView(
+                                View(this@MainActivity).apply {
+                                    background =
+                                        shape(Color.TRANSPARENT, 16).apply { setStroke(dp(2), col) }
+                                },
+                                FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER),
+                            )
+                        setOnClickListener {
                             pad.erasing = false
                             pad.size = 2.4f
                             pad.color = col
                             palette()
                         }
-                        .apply {
-                            textSize = 23f
-                            setTextColor(col)
-                            contentDescription =
-                                when (col) {
-                                    green -> "Teal"
-                                    ink -> "Black"
-                                    else -> "Rust"
-                                }
-                        }
+                    },
+                    dp(48),
+                    dp(48),
                 )
             }
+            pens.addView(
+                icon(Icon.CHEVRON_DOWN, "Collapse palette") {
+                    pens.removeAllViews()
+                    pens.addView(icon(Icon.PEN_TOOL, "Show palette", true) { palette() })
+                }
+            )
         }
         palette()
         notes.addView(
-            pens,
+            HorizontalScrollView(this).apply {
+                isHorizontalScrollBarEnabled = false
+                clipToPadding = false
+                setPadding(dp(10), dp(8), dp(10), dp(12))
+                addView(pens)
+            },
             FrameLayout.LayoutParams(wrap, wrap, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL)
-                .apply { bottomMargin = dp(18) },
+                .apply { bottomMargin = dp(6) },
         )
-        val split = row(!landscape)
+        val split = row(!landscape).apply { clipChildren = true }
         split.isMotionEventSplittingEnabled = true
         root.addView(split, fill, fill)
         val left = landscape && !settings.getBoolean("right", false)
@@ -667,7 +1045,7 @@ class MainActivity : Activity() {
         split.addView(divider, if (landscape) dp(1) else fill, if (landscape) fill else dp(1))
         split.addView(z, params(if (left) 1 - ratio else ratio))
         val handle =
-            label(if (landscape) "⋮" else "⋯", 22, muted).apply {
+            glyph(if (landscape) Icon.GRIP_VERTICAL else Icon.GRIP_HORIZONTAL, muted, 16).apply {
                 background = shape(Color.WHITE, 18)
                 elevation = dp(3).toFloat()
                 gravity = Gravity.CENTER
@@ -678,11 +1056,9 @@ class MainActivity : Activity() {
         )
         divider.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             handle.x =
-                split.left + (if (landscape) divider.left else split.width / 2) -
-                    handle.layoutParams.width / 2f
+                (if (landscape) divider.left else split.width / 2) - handle.layoutParams.width / 2f
             handle.y =
-                split.top + (if (landscape) split.height / 2 else divider.top) -
-                    handle.layoutParams.height / 2f
+                (if (landscape) split.height / 2 else divider.top) - handle.layoutParams.height / 2f
         }
         handle.setOnTouchListener { _, e ->
             val pos = IntArray(2)
@@ -721,39 +1097,64 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             }
         tools = rail
-        fun tool(name: String, go: () -> Unit) {
+        fun tool(symbol: Icon, name: String, active: Boolean = false, go: () -> Unit) {
             rail.addView(
-                action(name) {
+                icon(symbol, name, active) {
                     hideTools()
                     go()
                 },
-                fill,
+                dp(48),
                 dp(48),
             )
         }
-        tool("Library") { library() }
-        tool(if (notebook == null) "Study" else "Read") {
+        fun rule() {
+            rail.gap(5)
+            rail.addView(View(this).apply { setBackgroundColor(0xffd5dad6.toInt()) }, dp(34), dp(1))
+            rail.gap(5)
+        }
+        tool(Icon.LIBRARY, "Library") { library() }
+        tool(Icon.LIST, "Bookmarks") {
+            val marks = b.marks
+            if (marks.isEmpty()) toast("No saved pages")
+            else choose("Bookmarks", marks.map { "Page ${it+1}" }) { pdf.jump(marks[it]) }
+        }
+        val saved = pdf.page in b.marks
+        tool(
+            if (saved) Icon.BOOKMARK_CHECK else Icon.BOOKMARK,
+            if (saved) "Remove bookmark" else "Save bookmark",
+            saved,
+        ) {
+            b.toggleMark()
+            toast(if (pdf.page in b.marks) "Bookmark saved" else "Bookmark removed")
+        }
+        rule()
+        tool(Icon.COLUMNS_2, if (notebook == null) "Study" else "Read", notebook != null) {
             b.prefs.edit().putBoolean("study", notebook == null).apply()
             pdf.cancelClip()
             workspace()
         }
-        tool(if (pdf.page in b.marks) "★ Saved" else "☆ Save") {
-            b.toggleMark()
-            toast(if (pdf.page in b.marks) "Bookmark saved" else "Bookmark removed")
-        }
-        tool("Tools") { readingMenu(pdf) }
-        tool("‹ Prev") { pdf.turn(-1) }
-        tool(
-            if (pdf.showingPair) "${pdf.page+1}–${pdf.page+2} / ${b.count}"
-            else "${pdf.page+1} / ${b.count}"
-        ) {
-            prompt("Page number", (pdf.page + 1).toString(), true) { s ->
-                val n = s.toIntOrNull()
-                if (n != null && n in 1..b.count) pdf.jump(n - 1)
-                else toast("Enter a page from 1 to ${b.count}")
-            }
-        }
-        tool("Next ›") { pdf.turn(1) }
+        tool(Icon.SLIDERS_HORIZONTAL, "Tools") { readingMenu(pdf) }
+        rule()
+        tool(Icon.CHEVRON_LEFT, "Previous page") { pdf.turn(-1) }
+        rail.addView(
+            action("${pdf.page+1}") {
+                    hideTools()
+                    prompt("Page number", (pdf.page + 1).toString(), true) { s ->
+                        val n = s.toIntOrNull()
+                        if (n != null && n in 1..b.count) pdf.jump(n - 1)
+                        else toast("Enter a page from 1 to ${b.count}")
+                    }
+                }
+                .apply {
+                    contentDescription = "Page ${pdf.page+1} of ${b.count}"
+                    tooltipText = "Go to page"
+                    setPadding(0, 0, 0, 0)
+                    textSize = 14f
+                },
+            dp(48),
+            dp(48),
+        )
+        tool(Icon.CHEVRON_RIGHT, "Next page") { pdf.turn(1) }
         root.addView(
             rail,
             FrameLayout.LayoutParams(wrap, wrap, Gravity.CENTER_VERTICAL or Gravity.END).apply {
@@ -784,6 +1185,15 @@ class MainActivity : Activity() {
                 if (pdf.night) "Light page" else "Dark page",
                 "Fit page",
                 "Preferences",
+            ),
+            listOf(
+                Icon.BOOKMARK,
+                Icon.ARROW_LEFT,
+                Icon.ARROW_RIGHT,
+                Icon.SCAN,
+                if (pdf.night) Icon.SUN else Icon.MOON,
+                Icon.MAXIMIZE,
+                Icon.SETTINGS,
             ),
         ) { n ->
             when (n) {

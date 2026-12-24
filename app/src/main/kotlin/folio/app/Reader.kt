@@ -4,6 +4,7 @@ import android.graphics.*
 import android.graphics.pdf.PdfRenderer
 import android.util.LruCache
 import android.view.*
+import android.view.ViewGroup
 import folio.reading.*
 import java.util.concurrent.Executors
 import kotlin.math.*
@@ -182,8 +183,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         val key = if (pair) -index - 1 else index
         failed = false
         resetZoom()
-        selection = null
-        clipping = false
+        cancelClip()
         image = cache.get(key)
         crop = PageRegion.Full
         contentDescription = "Page ${page+1} of ${book.count}"
@@ -374,10 +374,12 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         invalidate()
     }
 
-    private fun place(e: MotionEvent) {
-        val b = image ?: return
-        val box = selection ?: return
-        val target = host.notebook ?: return
+    private var preview: android.widget.ImageView? = null
+    private val origin = IntArray(2)
+
+    private fun clipBitmap(): Bitmap? {
+        val b = image ?: return null
+        val box = selection ?: return null
         val region =
             viewport(b)
                 .capture(
@@ -410,6 +412,48 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
                         true,
                     )
                 } else clip
+            return thumb
+        }
+        return null
+    }
+
+    private fun dragPreview(e: MotionEvent) {
+        val ghost =
+            preview
+                ?: run {
+                    val bitmap = clipBitmap() ?: return
+                    val factor = minOf(280 * d / bitmap.width, 180 * d / bitmap.height)
+                    val w = (bitmap.width * factor).toInt().coerceAtLeast(1)
+                    val h = (bitmap.height * factor).toInt().coerceAtLeast(1)
+                    val pad = (8 * d).toInt()
+                    val layer = host.window.decorView as ViewGroup
+                    layer.getLocationOnScreen(origin)
+                    android.widget.ImageView(host).apply {
+                        setImageBitmap(bitmap)
+                        setPadding(pad, pad, pad, pad)
+                        background =
+                            android.graphics.drawable.GradientDrawable().apply {
+                                setColor(Color.WHITE)
+                                cornerRadius = 12 * d
+                                setStroke(d.toInt(), green)
+                            }
+                        elevation = 8 * d
+                        layout(0, 0, w + 2 * pad, h + 2 * pad)
+                        layer.overlay.add(this)
+                        alpha = 0f
+                        animate().alpha(.96f).setDuration(100).start()
+                        preview = this
+                    }
+                }
+        ghost.x = e.rawX - origin[0] - ghost.width / 2
+        ghost.y = e.rawY - origin[1] - ghost.height - 18 * d
+    }
+
+    private fun place(e: MotionEvent) {
+        val target = host.notebook ?: return
+        val thumb =
+            (preview?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: clipBitmap()
+        if (thumb != null) {
             val loc = IntArray(2)
             target.getLocationOnScreen(loc)
             val tx = e.rawX - loc[0]
@@ -421,7 +465,14 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         cancelClip()
     }
 
+    override fun onDetachedFromWindow() {
+        cancelClip()
+        super.onDetachedFromWindow()
+    }
+
     fun cancelClip() {
+        preview?.let { (host.window.decorView as ViewGroup).overlay.remove(it) }
+        preview = null
         selection = null
         clipping = false
         invalidate()
@@ -445,6 +496,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         }
         if (clipping) {
             if (a == MotionEvent.ACTION_CANCEL) cancelClip()
+            if (a == MotionEvent.ACTION_MOVE && dragging) dragPreview(e)
             if (a == MotionEvent.ACTION_MOVE && !dragging) {
                 selection = RectF(downX, downY, e.x, e.y).apply { sort() }
                 invalidate()

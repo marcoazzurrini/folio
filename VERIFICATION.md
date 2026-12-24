@@ -43,3 +43,9 @@ For a debug installation set FOLIO_PACKAGE=it.marcoazzurrini.folio.debug. The jo
 | Physical release | Use the S8 Ultra for simultaneous pen and finger input, palm cancellation, thermal and memory stress. Gather frame traces and high-speed video against the [architecture targets](ARCHITECTURE.md). Compare visual states against the Penna boards in both orientations. |
 
 Record each layer as passed, failed or untested. A release decision needs the applicable device results. The local tabS8U profile is configured for 60 Hz. Keep personal books and existing tablet data out of destructive recovery tests.
+
+## Android screenshot checks
+
+The tablet journey compares nine stable regions of the actual UI with the reviewed Android captures in `verification/reference/`. Use the 320 dpi profile with default font scale, English, gesture navigation and default Folio preferences. The crops omit system status icons and generated fixture titles. They cover library navigation, preferences, reading tools, the rail, study controls and both shelf layouts. These checks detect regressions against the native UI. Review design changes separately against Penna before replacing any reference.
+
+Run `uv run --with pillow verification/visual.py .verification/tablet-<run>` to recheck a capture directory. Differences over 31 grayscale levels on more than 130 pixels in a region fail and write a diff PNG beside the captures. The threshold catches a missing Study icon while allowing small rendering variations.

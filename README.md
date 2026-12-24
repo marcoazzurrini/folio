@@ -2,23 +2,27 @@
 
 An offline PDF reader and study notebook for Android tablets, designed around the Samsung Galaxy Tab S8 Ultra.
 
-[Download Folio 0.1.0 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.1.0/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.1.0)
+[Download Folio 0.2.0 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.2.0/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.2.0)
 
 ## Try it
 
 On Android 12 or later, download Folio.apk and open it in Files. If prompted, allow installation from that source. This is a signed preview distributed outside Google Play.
 
 1. Open the sample book from the empty library, or choose **Add PDF**. Folio copies documents into private local storage. The original stays unchanged.
-2. Swipe left for the next page. Landscape Read shows two pages by default. Tap the page for the right rail, then **Study** for a notebook. Pinch or double-tap to zoom.
-3. Draw on the left in landscape or below the book in portrait. Two fingers move and zoom the notebook. Enable stylus-only drawing in Settings for S Pen use. **Home** resets the notebook view.
-4. Choose **Clip**, drag a rectangle around a diagram, then drag the selection onto your notes or tap it to place it. Tap the page label under the clip with a finger to revisit the source page.
-5. Use **Export** to save a flattened PDF of your notebook. Long-press a library cover for favorites, collections and renaming.
+2. Swipe left for the next page. Landscape Read shows two pages by default. Tap the page for the right rail, then the **Study** split-pane icon for a notebook. Pinch or double-tap to zoom.
+3. Draw on the left in landscape or below the book in portrait. Two fingers move and zoom the notebook. Enable stylus-only drawing in Settings for S Pen use. **Notebook → Home** resets the notebook view.
+4. Choose **Clip** (the lasso), drag a rectangle around a diagram, then drag the selection onto your notes or tap it to place it. Tap the page label under the clip with a finger to revisit the source page.
+5. Use **Notebook → Export** to save a flattened PDF of your notebook. Long-press a library cover for favorites, collections and renaming.
 
 ## Preview limits
 
 There is no account, network permission, cloud backup or editable notebook restore. Export important work before uninstalling or deleting a book. Export preserves the appearance of notes on one PDF page. It does not preserve editability or navigation links.
 
 The current implementation uses Kotlin Android Views, Canvas, PdfRenderer, app-private files and preferences. Dark mode applies a color filter to all page content. Clips link to pages. Zoom is positional. Full-text PDF search, semantic figure detection, pressure-sensitive ink, automatic backups and the full Penna interaction set remain future work. The platform renderer runs inside the app process, so use trusted PDFs. Large notebooks and illustrated books need device testing.
+
+## Source layout
+
+The Android app and reading engine are native Kotlin. The JavaScript in `taste/` powers the third-party design reference canvases. The Penna verification script runs on the development machine. Neither ships in the APK. The app includes a subset of Lucide icons with the license in `app/src/main/assets/`.
 
 ## Development
 

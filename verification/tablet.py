@@ -4,6 +4,7 @@ import os, re, subprocess, tempfile, time, uuid
 from xml.etree import ElementTree
 from PIL import Image
 from fixture import fixture
+from visual import verify_visual
 
 serial = os.environ["ANDROID_SERIAL"]
 if not serial.startswith("emulator-"):
@@ -34,7 +35,7 @@ def button(text, app=package):
             continue
         tree=ElementTree.fromstring(data[:data.index(b"</hierarchy>")+12])
         for node in tree.iter("node"):
-            if node.get("text")==text and (app is None or node.get("package")==app):
+            if text in (node.get("text"),node.get("content-desc")) and (app is None or node.get("package")==app):
                 x,y,r,b=map(int,re.findall(r"\d+",node.get("bounds")))
                 tap((x+r)//2,(y+b)//2)
                 return
@@ -58,6 +59,10 @@ blue=(51,76,191)
 try:
     shell("wm","user-rotation","lock",0)
     launch()
+    capture("00-library")
+    button("Settings")
+    capture("00-settings")
+    button("Close")
     adb("push",str(out/name),remote)
     shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+remote)
     button("＋ Add PDF")
@@ -67,6 +72,12 @@ try:
     color(first,2150,900,(242,140,51))
     swipe(2400,800,800,800)
     color(capture("02-turn"),800,900,blue)
+    tap(1400,800)
+    time.sleep(.6)
+    capture("02-rail")
+    button("Tools")
+    capture("02-tools")
+    button("Close")
     tap(1400,800)
     time.sleep(.6)
     button("Study")
@@ -91,6 +102,15 @@ try:
     assert portrait.size==(1848,2960)
     color(portrait,920,900,(153,51,76))
     color(portrait,700,905+int(portrait.height*.60),blue)
+    shell("input","keyevent","BACK")
+    capture("07-library-portrait")
+    shell("wm","user-rotation","lock",0)
+    time.sleep(1)
+    capture("08-library-landscape")
+    button("List")
+    capture("09-list")
+    button("Grid")
+    verify_visual(out)
     (out/"passed.txt").write_text("Import, spread, turn, study, stroke, linked clip, restart and portrait passed.\n")
     print("PASS")
 finally:
