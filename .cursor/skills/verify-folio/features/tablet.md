@@ -19,3 +19,7 @@ Requires the English 2960 × 1848 API 35 emulator with a clean Folio install, la
 ## EPUB journey
 
 Run `uv run --with pillow verification/epub_tablet.py` from the root with the disposable serial selected and the library open. Check the original diagram, reflow, restored passage, saved highlight, notebook clip, night theme, search result and chapter jump in the tablet evidence folder. The PDF journey expects an empty library. Run it first on a fresh install.
+
+## EPUB line starts
+
+Run `uv run --with pillow verification/epub_edges.py` on a fresh install at default density. The driver temporarily sets the disposable emulator to 375 dpi to force a fractional column width in Study. It compares the first letters on pages 1, 103 and 104 of the same chapter after scrubbing and swiping, then resets the density. A shift greater than one physical pixel fails the check. Inspect first.png, deep.png and after.png for missing letters.

@@ -2,7 +2,7 @@
 
 An offline EPUB and PDF reader and study notebook for Android tablets, designed around the Samsung Galaxy Tab S8 Ultra.
 
-[Download Folio 0.4.0 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.4.0/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.4.0)
+[Download Folio 0.4.1 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.4.1/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.4.1)
 
 ## Try it
 

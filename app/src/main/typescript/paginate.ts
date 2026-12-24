@@ -4,11 +4,19 @@ function paginate(location: ReadingTarget) {
   const page = document.getElementById('folio-page')
   const text = document.getElementById('folio-text')
   if (!text || !page || !page.clientWidth) return null
-  const gap = parseFloat(getComputedStyle(text).columnGap)
-  const stride = page.clientWidth + gap
   text.style.transform = 'none'
   page.scrollLeft = 0
-  const left = page.getBoundingClientRect().left
+  // Android pane widths can be fractional CSS pixels. Rounding once per
+  // spread moves text past the clip edge in long chapters. Measure the
+  // fragmented chapter wrapper after clearing the previous translation.
+  const style = getComputedStyle(text)
+  const gap = parseFloat(style.columnGap)
+  const columns = Number(style.columnCount) || 1
+  const box = text.getBoundingClientRect()
+  const left = box.left
+  const fragments = text.firstElementChild?.getClientRects()
+  const step = fragments?.[columns]
+  const stride = step && step.left > left ? step.left - left : box.width + gap
   const count = Math.max(1, Math.round((text.scrollWidth + gap) / stride))
   const walker = document.createTreeWalker(text, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
   const items: {node: Node, start:number, size:number}[] = []
@@ -58,7 +66,9 @@ function paginate(location: ReadingTarget) {
     return lo
   }
   const start = first(current), end = first(current + 1)
-  text.style.transform = 'translateX(' + (-current * stride) + 'px)'
+  const origin = fragments?.[current * columns]?.left
+  const distance = origin === undefined ? current * stride : origin - left
+  text.style.transform = 'translateX(' + (-distance) + 'px)'
   if (typeof Highlight !== 'undefined' && CSS.highlights) {
     CSS.highlights.clear()
     function addRange(match: Highlight, from: number, to: number) {

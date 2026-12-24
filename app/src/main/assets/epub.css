@@ -1,10 +1,10 @@
 * { box-sizing: border-box }
 html, body { height:100%; overflow:hidden; margin:0; padding:0; background:var(--paper); color:var(--ink); }
 body { font:var(--size)/var(--leading) var(--face); -webkit-text-size-adjust:100%; }
-#folio-page { position:absolute; inset:0; margin:auto; overflow:hidden; width:min(calc(100% - var(--margin) * 2), 39em); height:100%; }
+#folio-page { position:absolute; inset:0; margin:auto; overflow:hidden; padding-inline:8px; width:calc(min(100% - var(--margin) * 2, 39em) + 16px); height:100%; }
 #folio-text { width:100%; height:100%; column-count:1; column-fill:auto; column-gap:48px; overflow:visible; overflow-wrap:anywhere; hyphens:auto; }
 @media (min-width:1000px) {
-  body.spread #folio-page {width:min(calc(100% - var(--margin) * 2),76em)}
+  body.spread #folio-page {width:calc(min(100% - var(--margin) * 2, 76em) + 16px)}
   body.spread #folio-text {column-count:2;column-gap:64px}
 }
 p,li,blockquote,dd {orphans:2;widows:2}
