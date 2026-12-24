@@ -16,6 +16,7 @@ from tablet_driver import (
     package,
     shell,
     tap,
+    swipe,
 )
 
 zone = ZoneInfo(shell("getprop", "persist.sys.timezone").strip())
@@ -49,7 +50,10 @@ def add(extension, create):
 
 
 def check(label, expected):
-    color(capture(label), 45, 600, expected)
+    image = capture(label)
+    color(image, 1585, 600, expected)
+    color(image, 45, 600, expected)
+    color(image, 550, 410, (225, 230, 222) if expected == night else (34, 39, 37))
 
 
 try:
@@ -68,13 +72,17 @@ try:
     capture("custom")
     button("Close")
     add("epub", make_epub)
+    tap(1400, 800)
+    button("Study")
+    time.sleep(1)
+    swipe(300, 410, 800, 410)
     paper = (255, 254, 250)
     night = (25, 32, 31)
     clock(21, 59, 54)
     check("before", paper)
     time.sleep(6)
     check("night", night)
-    tap(1400, 800)
+    tap(2200, 800)
     button("Reading appearance")
     button("Sepia")
     button("Close")
@@ -90,11 +98,19 @@ try:
     shell("input", "keyevent", "BACK")
     time.sleep(0.6)
     add("pdf", fixture)
-    color(capture("pdf-day"), 800, 900, (25, 102, 89))
+    tap(1400, 800)
+    button("Study")
+    color(capture("pdf-day"), 100, 900, (253, 252, 248))
     clock(22, 0, 0, 26)
-    color(capture("pdf-night"), 800, 900, (216, 155, 164))
+    dark = capture("pdf-night")
+    color(dark, 100, 900, (25, 32, 31))
+    color(dark, 2200, 900, (216, 155, 164))
+    swipe(300, 410, 800, 410)
+    color(capture("pdf-ink"), 550, 410, (225, 230, 222))
     clock(7, 0, 0, 27)
-    color(capture("pdf-morning"), 800, 900, (25, 102, 89))
+    light = capture("pdf-morning")
+    color(light, 2200, 900, (25, 102, 89))
+    color(light, 550, 410, (34, 39, 37))
     print("PASS")
 finally:
     shell("cmd", "alarm", "set-time", int(time.time() * 1000))

@@ -2,7 +2,7 @@
 
 An offline EPUB and PDF reader and study notebook for Android tablets, designed around the Samsung Galaxy Tab S8 Ultra.
 
-[Download Folio 0.5.0 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.5.0/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.5.0)
+[Download Folio 0.5.1 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.5.1/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.5.1)
 
 ## Try it
 
@@ -18,7 +18,7 @@ Tap a linked table-of-contents entry to open its destination page. Folio follows
 
 ## Automatic night mode
 
-In the library, open **Settings → Automatic night mode**. Tap the Night and Paper times to change the default 9 PM and 7 AM switches. Folio uses the tablet’s local time for both PDFs and EPUBs, including in Study. The notebook keeps its original ink and paper colors.
+In the library, open **Settings → Automatic night mode**. Tap the Night and Paper times to change the default 9 PM and 7 AM switches. Folio uses the tablet’s local time for both PDFs and EPUBs, including in Study. The Study canvas follows the page theme. In Night, strokes and controls brighten for contrast. Saved ink, clipped images and PDF exports retain their original colors.
 
 A manual color change while the schedule is on applies to that book until the next switch. Turn the schedule off to restore each book’s saved colors. Folio checks the time while open and when you return, without background alarms.
 

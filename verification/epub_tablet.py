@@ -53,7 +53,7 @@ try:
     button("Close")
     night=capture("07-night")
     color(night,1590,580,(25,32,31))
-    color(night,100,1000,(253,252,248))
+    color(night,100,1000,(25,32,31))
     shell("input","swipe",2060,640,2060,640,740)
     time.sleep(.5)
     tap(1760,552)  # Android floating selection toolbar, distinct from the pen highlighter
@@ -69,6 +69,8 @@ try:
     launch()
     time.sleep(1.5)
     resumed=capture("09-reopen")
+    color(resumed,100,1000,(25,32,31))
+    color(resumed,535,450,(225,230,222))
     rect=(1640,180,2840,1580)
     diff=ImageChops.difference(night.crop(rect),resumed.crop(rect))
     assert max(ImageStat.Stat(diff).mean)<1, "Changed passage on restart"
@@ -84,6 +86,7 @@ try:
     portrait=capture("10-portrait")
     assert portrait.size==(1848,2960)
     color(portrait,32,622,(25,32,31))
+    color(portrait,32,2160,(25,32,31))
     controls("Contents",900,450)
     button("At the delta")
     capture("11-contents")

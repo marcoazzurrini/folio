@@ -57,6 +57,12 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
     private var lastY = 0f
     private var lastSpan = 0f
     private var ready = false
+    internal var colors = NotebookColors.print
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     var color = ink
     var size = 2.4f
     var erasing = false
@@ -264,10 +270,10 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
     }
 
     override fun onDraw(c: Canvas) {
-        c.drawColor(Color.rgb(253, 252, 248))
+        c.drawColor(colors.background)
         var spacing = 22 * scale
         while (spacing < 12 * d) spacing *= 2
-        paint.color = Color.rgb(213, 218, 211)
+        paint.color = colors.dots
         paint.strokeWidth = 1.6f * d
         var x = dx % spacing
         while (x < width) {
@@ -281,20 +287,26 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
         c.save()
         c.translate(dx, dy)
         c.scale(scale, scale)
-        drawEntries(c, entries, paint)
-        if (points.isNotEmpty()) stroke(c, path, color, size)
+        drawEntries(c, entries, paint, colors)
+        if (points.isNotEmpty()) stroke(c, path, colors.stroke(color), size)
         c.restore()
     }
 
-    private fun drawEntries(c: Canvas, entries: List<Entry>, paint: Paint) {
+    private fun drawEntries(
+        c: Canvas,
+        entries: List<Entry>,
+        paint: Paint,
+        palette: NotebookColors = NotebookColors.print,
+    ) {
         for (item in entries) {
             val b = item.bounds
             if (c.quickReject(b.left, b.top, b.right, b.bottom + 28)) continue
             when (item) {
-                is Entry.Stroke -> stroke(c, item.path, item.color, item.size, paint)
+                is Entry.Stroke ->
+                    stroke(c, item.path, palette.stroke(item.color), item.size, paint)
                 is Entry.Clip -> {
                     paint.style = Paint.Style.FILL
-                    paint.color = Color.WHITE
+                    paint.color = palette.surface
                     c.drawRoundRect(
                         b.left - 6,
                         b.top - 6,
@@ -304,7 +316,7 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
                         10f,
                         paint,
                     )
-                    paint.color = 0xffc7dad4.toInt()
+                    paint.color = if (palette.night) palette.border else 0xffc7dad4.toInt()
                     paint.style = Paint.Style.STROKE
                     paint.strokeWidth = 1f
                     c.drawRoundRect(
@@ -319,7 +331,7 @@ class Notebook(val host: MainActivity, val book: Book, val follow: (Int) -> Unit
                     paint.style = Paint.Style.FILL
                     paint.color = Color.WHITE
                     c.drawBitmap(item.bitmap, null, b, paint)
-                    paint.color = green
+                    paint.color = palette.stroke(green)
                     paint.textSize = 13f
                     c.drawText(
                         if (book.epub) "↗  Passage" else "↗  Page " + (item.page + 1),

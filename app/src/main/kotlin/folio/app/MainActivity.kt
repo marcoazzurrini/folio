@@ -14,6 +14,7 @@ import java.util.concurrent.Executors
 class MainActivity : Activity() {
     val settings by lazy { getSharedPreferences("library", 0) }
     internal val readingThemes by lazy { ReadingThemes(settings) }
+    private var refreshNotebook: (() -> Unit)? = null
     private var refreshThemePanel: (() -> Unit)? = null
     private val clock =
         object : BroadcastReceiver() {
@@ -60,6 +61,7 @@ class MainActivity : Activity() {
             it.invalidate()
         }
         matchReadingSurface()
+        refreshNotebook?.invoke()
         refreshThemePanel?.invoke()
         update()
     }
@@ -387,6 +389,7 @@ class MainActivity : Activity() {
         reader = null
         matchReadingSurface()
         notebook = null
+        refreshNotebook = null
         hideTools()
         settings.edit().remove("active").apply()
         root.removeAllViews()
@@ -1059,6 +1062,7 @@ class MainActivity : Activity() {
 
     private fun workspace() {
         val pdf: View = reader ?: epub ?: return
+        refreshNotebook = null
         matchReadingSurface()
         hideTools()
         root.removeAllViews()
@@ -1086,13 +1090,18 @@ class MainActivity : Activity() {
         notes.addView(pad, fill, fill)
         val top = row()
         top.setPadding(dp(24), dp(16), dp(24), 0)
+        val notebookIcon = glyph(Icon.NOTEBOOK_PEN)
+        val notebookTitle = label("Notebook", 17)
+        val chevron = glyph(Icon.CHEVRON_DOWN, muted, 15)
+        val undo = icon(Icon.UNDO_2, "Undo") { pad.step(false) }
+        val redo = icon(Icon.REDO_2, "Redo") { pad.step(true) }
         val menu =
             row().apply {
-                addView(glyph(Icon.NOTEBOOK_PEN))
+                addView(notebookIcon)
                 gap(18)
-                addView(label("Notebook", 17))
+                addView(notebookTitle)
                 gap(10)
-                addView(glyph(Icon.CHEVRON_DOWN, muted, 15))
+                addView(chevron)
                 minimumHeight = dp(48)
                 isFocusable = true
                 setOnClickListener {
@@ -1119,8 +1128,8 @@ class MainActivity : Activity() {
             }
         top.addView(menu)
         top.space()
-        top.addView(icon(Icon.UNDO_2, "Undo") { pad.step(false) })
-        top.addView(icon(Icon.REDO_2, "Redo") { pad.step(true) })
+        top.addView(undo)
+        top.addView(redo)
         notes.addView(
             HorizontalScrollView(this).apply {
                 isFillViewport = true
@@ -1130,14 +1139,29 @@ class MainActivity : Activity() {
         )
         val pens =
             row().apply {
-                background = shape(Color.WHITE, 30)
                 elevation = dp(5).toFloat()
                 setPadding(dp(6), dp(6), dp(6), dp(6))
             }
+        var collapsed = false
+        fun penIcon(symbol: Icon, name: String, active: Boolean = false, go: () -> Unit) =
+            icon(symbol, name, active, go).apply {
+                setTextColor(pad.colors.stroke(if (active) green else ink))
+                if (active) background = shape(pad.colors.selected, 25)
+            }
         fun palette() {
+            pens.background = shape(pad.colors.surface, 30)
             pens.removeAllViews()
+            if (collapsed) {
+                pens.addView(
+                    penIcon(Icon.PEN_TOOL, "Show palette", true) {
+                        collapsed = false
+                        palette()
+                    }
+                )
+                return
+            }
             pens.addView(
-                icon(Icon.PEN_TOOL, "Pen", !pad.erasing && pad.size < 5) {
+                penIcon(Icon.PEN_TOOL, "Pen", !pad.erasing && pad.size < 5) {
                     pad.erasing = false
                     pad.size = 2.4f
                     pad.color = ink
@@ -1145,7 +1169,7 @@ class MainActivity : Activity() {
                 }
             )
             pens.addView(
-                icon(Icon.HIGHLIGHTER, "Highlight", !pad.erasing && pad.size > 5) {
+                penIcon(Icon.HIGHLIGHTER, "Highlight", !pad.erasing && pad.size > 5) {
                     pad.erasing = false
                     pad.size = 16f
                     pad.color = 0x77ffbc18
@@ -1153,21 +1177,22 @@ class MainActivity : Activity() {
                 }
             )
             pens.addView(
-                icon(Icon.ERASER, "Erase", pad.erasing) {
+                penIcon(Icon.ERASER, "Erase", pad.erasing) {
                     pad.erasing = true
                     palette()
                 }
             )
-            pens.addView(icon(Icon.LASSO, "Clip") { reader?.beginClip() ?: epub?.beginClip() })
+            pens.addView(penIcon(Icon.LASSO, "Clip") { reader?.beginClip() ?: epub?.beginClip() })
             pens.gap(8)
-            pens.addView(View(this).apply { setBackgroundColor(0xffd5dad6.toInt()) }, dp(1), dp(25))
+            pens.addView(View(this).apply { setBackgroundColor(pad.colors.border) }, dp(1), dp(25))
             pens.gap(8)
-            for (col in listOf(ink, green, 0xffcb5634.toInt())) {
+            for (col in listOf(ink, green, NotebookColors.RUST)) {
+                val swatch = pad.colors.stroke(col)
                 val selected = !pad.erasing && col == pad.color
                 val name =
                     when (col) {
                         green -> "Teal"
-                        ink -> "Black"
+                        ink -> if (pad.colors.night) "White" else "Black"
                         else -> "Rust"
                     }
                 pens.addView(
@@ -1177,14 +1202,16 @@ class MainActivity : Activity() {
                         contentDescription = name
                         tooltipText = name
                         addView(
-                            View(this@MainActivity).apply { background = shape(col, 12) },
+                            View(this@MainActivity).apply { background = shape(swatch, 12) },
                             FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER),
                         )
                         if (selected)
                             addView(
                                 View(this@MainActivity).apply {
                                     background =
-                                        shape(Color.TRANSPARENT, 16).apply { setStroke(dp(2), col) }
+                                        shape(Color.TRANSPARENT, 16).apply {
+                                            setStroke(dp(2), swatch)
+                                        }
                                 },
                                 FrameLayout.LayoutParams(dp(32), dp(32), Gravity.CENTER),
                             )
@@ -1200,13 +1227,12 @@ class MainActivity : Activity() {
                 )
             }
             pens.addView(
-                icon(Icon.CHEVRON_DOWN, "Collapse palette") {
-                    pens.removeAllViews()
-                    pens.addView(icon(Icon.PEN_TOOL, "Show palette", true) { palette() })
+                penIcon(Icon.CHEVRON_DOWN, "Collapse palette") {
+                    collapsed = true
+                    palette()
                 }
             )
         }
-        palette()
         notes.addView(
             HorizontalScrollView(this).apply {
                 isHorizontalScrollBarEnabled = false
@@ -1242,6 +1268,23 @@ class MainActivity : Activity() {
             handle,
             FrameLayout.LayoutParams(dp(if (landscape) 24 else 48), dp(if (landscape) 48 else 24)),
         )
+        fun applyNotebookColors() {
+            val colors =
+                epub?.let { NotebookColors(Color.parseColor(it.color), it.night) }
+                    ?: if (reader?.night == true) NotebookColors(Color.rgb(25, 32, 31), true)
+                    else NotebookColors.print
+            pad.colors = colors
+            for (control in listOf(notebookIcon, notebookTitle, undo, redo)) {
+                control.setTextColor(colors.stroke(ink))
+            }
+            chevron.setTextColor(colors.secondary)
+            divider.setBackgroundColor(colors.border)
+            handle.background = shape(colors.surface, 18)
+            handle.setTextColor(colors.secondary)
+            palette()
+        }
+        refreshNotebook = ::applyNotebookColors
+        applyNotebookColors()
         divider.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
             handle.x =
                 (if (landscape) divider.left else split.width / 2) - handle.layoutParams.width / 2f
