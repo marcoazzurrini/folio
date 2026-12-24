@@ -112,8 +112,8 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
         private set
 
     val history = ArrayDeque<Place>()
-    val theme
-        get() = prefs.getInt("theme", 0)
+    var theme = host.readingThemes.theme(book)
+        private set
 
     val color
         get() = themes[theme][0]
@@ -239,6 +239,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                     override fun onPageFinished(view: WebView, url: String) {
                         if (closed || url != base()) return
                         loaded = true
+                        updatePalette()
                         layoutPage(pending)
                     }
                 }
@@ -277,6 +278,31 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
 
     private fun base() = "https://folio.invalid/chapter/$generation/"
 
+    fun applyTheme(value: Int) {
+        theme = value
+        updatePalette()
+    }
+
+    // Only change colors. Keep the current chapter, selection and pagination intact.
+    private fun updatePalette() {
+        val colors = themes[theme]
+        val bg = Color.parseColor(color)
+        setBackgroundColor(bg)
+        browser.setBackgroundColor(bg)
+        for (label in listOf(header, footer)) label.setTextColor(Color.parseColor(colors[1])).also {
+            label.alpha = .73f
+        }
+        if (loaded) {
+            val script =
+                listOf("paper", "ink", "accent", "soft")
+                    .mapIndexed { i, name ->
+                        "document.documentElement.style.setProperty('--$name','${colors[i]}')"
+                    }
+                    .joinToString(";")
+            browser.evaluateJavascript(script, null)
+        }
+    }
+
     fun refresh() = load(anchor)
 
     private fun load(place: Place, fragment: String = "", last: Boolean = false, match: Int = 0) {
@@ -285,12 +311,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
         loaded = false
         anchor = place
         val colors = themes[theme]
-        val bg = Color.parseColor(color)
-        setBackgroundColor(bg)
-        browser.setBackgroundColor(bg)
-        for (label in listOf(header, footer)) label.setTextColor(Color.parseColor(colors[1])).also {
-            label.alpha = .73f
-        }
+        updatePalette()
         pending =
             JSONObject().put("offset", place.offset).put("fragment", fragment).put("match", match)
         if (last) pending.put("page", Int.MAX_VALUE)

@@ -23,3 +23,7 @@ Run `uv run --with pillow verification/epub_tablet.py` from the root with the di
 ## EPUB line starts
 
 Run `uv run --with pillow verification/epub_edges.py` on a fresh install at default density. The driver temporarily sets the disposable emulator to 375 dpi to force a fractional column width in Study. It compares the first letters on pages 1, 103 and 104 of the same chapter after scrubbing and swiping, then resets the density. A shift greater than one physical pixel fails the check. Inspect first.png, deep.png and after.png for missing letters.
+
+## Automatic night mode
+
+Run `uv run --with pillow verification/night_schedule.py` on a fresh disposable emulator with the stock 12-hour clock. It changes the emulator clock and restores host time and the automatic time setting on exit. Inspect the edited 10 PM schedule, first EPUB evening switch, temporary Sepia override across restart, morning Paper, and both PDF colors. The JVM suite covers daytime intervals, skipped and repeated local hours and override expiry.

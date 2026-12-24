@@ -63,7 +63,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
     var page = book.page
         private set
 
-    var night = book.prefs.getBoolean("night", false)
+    var night = host.readingThemes.theme(book) == 2
     var trim = book.prefs.getBoolean("trim", false)
     val back = ArrayDeque<Int>()
     private val ahead = ArrayDeque<Int>()

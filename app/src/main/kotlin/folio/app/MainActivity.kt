@@ -13,6 +13,57 @@ import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
     val settings by lazy { getSharedPreferences("library", 0) }
+    internal val readingThemes by lazy { ReadingThemes(settings) }
+    private var refreshThemePanel: (() -> Unit)? = null
+    private val clock =
+        object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                if (readingThemes.enabled) syncTheme()
+            }
+        }
+
+    override fun onStart() {
+        super.onStart()
+        registerReceiver(
+            clock,
+            IntentFilter().apply {
+                addAction(Intent.ACTION_TIME_TICK)
+                addAction(Intent.ACTION_TIME_CHANGED)
+                addAction(Intent.ACTION_TIMEZONE_CHANGED)
+            },
+        )
+        syncTheme()
+    }
+
+    override fun onStop() {
+        unregisterReceiver(clock)
+        super.onStop()
+    }
+
+    private fun matchReadingSurface() {
+        val night = epub?.night == true || reader?.night == true
+        root.setBackgroundColor(if (night) Color.rgb(25, 32, 31) else paper)
+        val mask =
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
+                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
+        window.insetsController?.setSystemBarsAppearance(if (night) 0 else mask, mask)
+    }
+
+    private fun syncTheme() {
+        val book = epub?.book ?: reader?.book ?: return
+        val theme = readingThemes.theme(book)
+        val night = theme == 2
+        if (epub?.theme == theme || reader?.night == night) return
+        epub?.applyTheme(theme)
+        reader?.let {
+            it.night = night
+            it.invalidate()
+        }
+        matchReadingSurface()
+        refreshThemePanel?.invoke()
+        update()
+    }
+
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var root: FrameLayout
     private var reader: Reader? = null
@@ -109,12 +160,6 @@ class MainActivity : Activity() {
             insets
         }
         setContentView(root)
-        window.insetsController?.setSystemBarsAppearance(
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-                WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-        )
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             onBackInvokedDispatcher.registerOnBackInvokedCallback(
                 android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT
@@ -340,6 +385,7 @@ class MainActivity : Activity() {
         epub = null
         reader?.close()
         reader = null
+        matchReadingSurface()
         notebook = null
         hideTools()
         settings.edit().remove("active").apply()
@@ -798,6 +844,82 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun LinearLayout.scheduleControls() {
+        val times = readingThemes.schedule
+        val format = android.text.format.DateFormat.getTimeFormat(this@MainActivity)
+        fun time(minutes: Int) =
+            format.format(
+                java.util.Calendar.getInstance()
+                    .apply { set(2000, 0, 1, minutes / 60, minutes % 60, 0) }
+                    .time
+            )
+        removeAllViews()
+        val choices = row().apply { background = shape(paper, 16) }
+        fun choice(title: String, icon: Icon, minutes: Int, night: Boolean) {
+            val button =
+                action(time(minutes), selected = true) {
+                        TimePickerDialog(
+                                this@MainActivity,
+                                { _, h, m ->
+                                    val value = h * 60 + m
+                                    if (value == minutes) return@TimePickerDialog
+                                    if (
+                                        value == (if (night) times.paperStart else times.nightStart)
+                                    ) {
+                                        toast("Choose different times for Night and Paper")
+                                        return@TimePickerDialog
+                                    }
+                                    val updated =
+                                        if (night) times.copy(nightStart = value)
+                                        else times.copy(paperStart = value)
+                                    readingThemes.configure(true, updated)
+                                    scheduleControls()
+                                    syncTheme()
+                                },
+                                minutes / 60,
+                                minutes % 60,
+                                android.text.format.DateFormat.is24HourFormat(this@MainActivity),
+                            )
+                            .apply {
+                                setTitle("$title starts")
+                                show()
+                            }
+                    }
+                    .apply {
+                        contentDescription = "Set $title time"
+                        stateDescription = text
+                        setPadding(0, 0, 0, 0)
+                        textSize = 18f
+                    }
+            choices.addView(
+                row(true).apply {
+                    setPadding(dp(10), dp(12), dp(10), dp(10))
+                    addView(
+                        label(title, 14, muted).prefix(icon).apply { gravity = Gravity.CENTER },
+                        fill,
+                        wrap,
+                    )
+                    gap(8)
+                    addView(button, fill, dp(48))
+                },
+                LinearLayout.LayoutParams(0, wrap, 1f),
+            )
+        }
+        choice("Night", Icon.MOON, times.nightStart, true)
+        choice("Paper", Icon.SUN, times.paperStart, false)
+        addView(choices, fill, wrap)
+        gap(10)
+        addView(
+            label(
+                    "Uses local time for PDFs and EPUBs. Manual page colors last until the next switch.",
+                    14,
+                    muted,
+                )
+                .apply { setPadding(dp(12), 0, dp(12), 0) }
+        )
+        gap(10)
+    }
+
     private fun preferences() {
         panel("Reading preferences") { dialog ->
             addView(label("TURN PAGES", 12, muted).apply { letterSpacing = .12f })
@@ -838,7 +960,12 @@ class MainActivity : Activity() {
             gap(22)
             addView(View(this@MainActivity).apply { setBackgroundColor(mint) }, fill, dp(1))
             gap(10)
-            fun option(key: String, name: String, symbol: Icon) {
+            fun option(
+                key: String,
+                name: String,
+                symbol: Icon,
+                change: (Boolean) -> Unit = { settings.edit().putBoolean(key, it).apply() },
+            ) {
                 val toggle =
                     Switch(this@MainActivity).apply {
                         isChecked = settings.getBoolean(key, key == "spread")
@@ -857,9 +984,7 @@ class MainActivity : Activity() {
                                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                                 intArrayOf(green, 0xffd5dad6.toInt()),
                             )
-                        setOnCheckedChangeListener { _, v ->
-                            settings.edit().putBoolean(key, v).apply()
-                        }
+                        setOnCheckedChangeListener { _, v -> change(v) }
                     }
                 addView(
                     item(name, symbol) { toggle.toggle() }.apply { addView(toggle) },
@@ -867,6 +992,15 @@ class MainActivity : Activity() {
                     dp(64),
                 )
             }
+            val scheduleBox = row(true)
+            option("scheduledNight", "Automatic night mode", Icon.MOON) { enabled ->
+                readingThemes.configure(enabled)
+                scheduleBox.visibility = if (enabled) View.VISIBLE else View.GONE
+                syncTheme()
+            }
+            scheduleBox.visibility = if (readingThemes.enabled) View.VISIBLE else View.GONE
+            scheduleBox.scheduleControls()
+            addView(scheduleBox, fill, wrap)
             option("right", "Notebook on the right", Icon.HAND)
             option("pen", "Only draw with a stylus", Icon.PEN_LINE)
             option("spread", "Two-page landscape reading", Icon.BOOK_OPEN)
@@ -925,6 +1059,7 @@ class MainActivity : Activity() {
 
     private fun workspace() {
         val pdf: View = reader ?: epub ?: return
+        matchReadingSurface()
         hideTools()
         root.removeAllViews()
         (pdf.parent as? ViewGroup)?.removeView(pdf)
@@ -1335,12 +1470,18 @@ class MainActivity : Activity() {
                 fun draw() {
                     group.removeAllViews()
                     labels.forEachIndexed { i, name ->
-                        val active = prefs.getInt(key, default) == i
+                        val active =
+                            if (key == "theme") view.theme == i else prefs.getInt(key, default) == i
                         group.addView(
                             action(name, active) {
-                                    prefs.edit().putInt(key, i).apply()
-                                    draw()
-                                    view.refresh()
+                                    if (key == "theme") {
+                                        readingThemes.select(view.book, i)
+                                        syncTheme()
+                                    } else {
+                                        prefs.edit().putInt(key, i).apply()
+                                        draw()
+                                        view.refresh()
+                                    }
                                 }
                                 .apply {
                                     isSelected = active
@@ -1354,12 +1495,20 @@ class MainActivity : Activity() {
                         )
                     }
                 }
+                if (key == "theme") {
+                    refreshThemePanel = ::draw
+                    dialog.setOnDismissListener { refreshThemePanel = null }
+                }
                 draw()
                 addView(group, fill, wrap)
                 gap(16)
             }
             options("face", EpubReader.faces.map { it.first }, EpubReader.DEFAULT_FACE)
             options("theme", listOf("Paper", "Sepia", "Night", "White"))
+            if (readingThemes.enabled) {
+                addView(label("Manual colors last until the next scheduled switch.", 14, muted))
+                gap(12)
+            }
             fun setting(
                 key: String,
                 name: String,
@@ -1492,9 +1641,10 @@ class MainActivity : Activity() {
                     pdf.load()
                 }
                 4 -> {
-                    pdf.night = !pdf.night
-                    b.prefs.edit().putBoolean("night", pdf.night).apply()
-                    pdf.invalidate()
+                    readingThemes.select(b, if (pdf.night) 0 else 2)
+                    syncTheme()
+                    if (readingThemes.enabled)
+                        toast("Page color changed until the next scheduled switch")
                 }
                 5 -> pdf.resetZoom()
                 6 -> preferences()
