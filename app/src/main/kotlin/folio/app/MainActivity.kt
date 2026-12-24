@@ -20,6 +20,7 @@ class MainActivity : Activity() {
         private set
 
     private var tools: LinearLayout? = null
+    private var scrubber: View? = null
     private var landscape = false
     private var filter = "Library"
     private var importing = false
@@ -92,6 +93,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
+        com.tom_roush.pdfbox.android.PDFBoxResourceLoader.init(applicationContext)
         root = FrameLayout(this)
         root.setBackgroundColor(paper)
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -326,7 +328,7 @@ class MainActivity : Activity() {
         reader?.close()
         reader = null
         notebook = null
-        tools = null
+        hideTools()
         settings.edit().remove("active").apply()
         root.removeAllViews()
         val all = books()
@@ -885,9 +887,10 @@ class MainActivity : Activity() {
         pdf.layoutMode(
             landscape && !b.prefs.getBoolean("study", false) && settings.getBoolean("spread", true)
         )
+        val pane = FrameLayout(this).apply { addView(pdf, fill, fill) }
         if (!b.prefs.getBoolean("study", false)) {
             notebook = null
-            root.addView(pdf, fill, fill)
+            root.addView(pane, fill, fill)
             return
         }
         val pad = notebook ?: Notebook(this, b) { pdf.jump(it) }
@@ -1038,8 +1041,8 @@ class MainActivity : Activity() {
         fun params(w: Float) =
             if (landscape) LinearLayout.LayoutParams(0, fill, w)
             else LinearLayout.LayoutParams(fill, 0, w)
-        val a = if (left) notes else pdf
-        val z = if (left) pdf else notes
+        val a = if (left) notes else pane
+        val z = if (left) pane else notes
         split.addView(a, params(if (left) ratio else 1 - ratio))
         val divider = View(this).apply { setBackgroundColor(0xffd5dad6.toInt()) }
         split.addView(divider, if (landscape) dp(1) else fill, if (landscape) fill else dp(1))
@@ -1067,6 +1070,7 @@ class MainActivity : Activity() {
                 (if (landscape) (e.rawX - pos[0]) / split.width
                     else (e.rawY - pos[1]) / split.height)
                     .coerceIn(.35f, .65f)
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) hideTools()
             if (e.actionMasked == MotionEvent.ACTION_MOVE) {
                 a.layoutParams = params(f)
                 z.layoutParams = params(1 - f)
@@ -1077,7 +1081,21 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun showScrubber(pdf: Reader) {
+        val count = pdf.book.count
+        if (count < 2) return
+        val pane = pdf.parent as? FrameLayout ?: return
+        val bar = PageScrubber(this, pdf.page, count, pdf.night) { pdf.jump(it) }
+        scrubber = bar
+        pane.addView(bar, FrameLayout.LayoutParams(fill, dp(48), Gravity.BOTTOM))
+        bar.alpha = 0f
+        bar.translationY = dp(6).toFloat()
+        bar.animate().alpha(1f).translationY(0f).setDuration(160).start()
+    }
+
     fun hideTools() {
+        scrubber?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        scrubber = null
         tools?.let { root.removeView(it) }
         tools = null
     }
@@ -1097,6 +1115,7 @@ class MainActivity : Activity() {
                 gravity = Gravity.CENTER
             }
         tools = rail
+        showScrubber(pdf)
         fun tool(symbol: Icon, name: String, active: Boolean = false, go: () -> Unit) {
             rail.addView(
                 icon(symbol, name, active) {
@@ -1113,6 +1132,13 @@ class MainActivity : Activity() {
             rail.gap(5)
         }
         tool(Icon.LIBRARY, "Library") { library() }
+        pdf.back.lastOrNull()?.let { previous ->
+            rail.addView(
+                icon(Icon.UNDO_2, "Return to page ${previous+1}") { pdf.history(false) },
+                dp(48),
+                dp(48),
+            )
+        }
         tool(Icon.LIST, "Bookmarks") {
             val marks = b.marks
             if (marks.isEmpty()) toast("No saved pages")

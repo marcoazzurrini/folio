@@ -10,8 +10,12 @@ def fixture(destination):
     ]
     for n, color in enumerate([".1 .4 .35", ".95 .55 .2", ".2 .3 .75", ".6 .2 .3"], 1):
         content = f"BT /F1 32 Tf 50 700 Td (Viewport test {n}) Tj ET\n{color} rg 150 320 300 160 re f\n"
+        # A real internal PDF link on the heading. Page 1 goes to 3, page 2 to 4.
+        target = 8 if n == 1 else 10
+        link = f"/Annots [<< /Type /Annot /Subtype /Link /Rect [45 688 315 735] /Border [0 0 0] /A << /S /GoTo /D [{target} 0 R /Fit] >> >>]" if n <= 2 else ""
+        if n==2: link="/Annots [<< /Type /Annot /Subtype /Link /Rect [45 688 315 735] /Border [0 0 0] /Dest [10 0 R /Fit] >>]"
         parts.extend([
-            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 3 0 R >> >> /Contents {3+2*n} 0 R >>",
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 800] /Resources << /Font << /F1 3 0 R >> >> /Contents {3+2*n} 0 R {link} >>",
             f"<< /Length {len(content)} >>\nstream\n{content}endstream",
         ])
     pdf = "%PDF-1.4\n"

@@ -2,11 +2,11 @@
 
 ## Sub-features
 
-Import, two-page spread, horizontal paging, Study, drawing, clip placement, offline reopening and rotation.
+Import, two-page spread, horizontal paging, page scrubbing and return, Study, drawing, clip placement, offline reopening and rotation.
 
 ## How to get to it (user POV)
 
-Choose Add PDF in Library. Turn the spread, tap the PDF, then Study. Draw a line, choose Clip and drag a selected region across the divider.
+Choose Add PDF in Library. Tap the headings on the first two pages to follow their internal links. Turn the spread, tap the PDF, drag the bottom slider to page 1 and return to page 3 with the curved arrow. Enter Study, scrub to page 1 and follow its heading link to page 3. Check in portrait that the slider stays above the notebook and returns to the original page. Draw a line, choose Clip and drag a selected region across the divider.
 
 ## Driving it with adb
 

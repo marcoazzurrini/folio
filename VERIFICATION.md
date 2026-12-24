@@ -29,7 +29,7 @@ adb install --no-incremental Folio.apk
 uv run --with pillow verification/tablet.py
 ```
 
-For a debug installation set FOLIO_PACKAGE=it.marcoazzurrini.folio.debug. The journey checks pixel colors on both sides of the spread, a page turn, the notebook clip and stroke, a forced restart and portrait layout. Review the images and actions.log under .verification/tablet-* alongside passed.txt. The harness uses UI Automator text for Files and actions, plus gestures at known tablet coordinates. It does not establish physical stylus quality or performance.
+For a debug installation set FOLIO_PACKAGE=it.marcoazzurrini.folio.debug. The journey checks pixel colors on both sides of the spread, links on both sides of a spread and in Study, scrubbing and returning in both orientations, a page turn, the notebook clip and stroke, a forced restart and portrait layout. Review the images and actions.log under .verification/tablet-* alongside passed.txt. The harness uses UI Automator text for Files and actions, plus gestures at known tablet coordinates. It does not establish physical stylus quality or performance.
 
 ## Further verification targets
 

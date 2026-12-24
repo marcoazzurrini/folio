@@ -12,6 +12,8 @@ import kotlin.math.*
 class Reader(val host: MainActivity, val book: Book) : View(host) {
     private val worker = Executors.newSingleThreadExecutor()
     private val pdf = lazy { book.renderer() }
+    private val annotations = PageLinks(book)
+    private var links = emptyList<PageLink>()
     private val cache =
         object : LruCache<Int, Bitmap>(64 * 1024 * 1024) {
             override fun sizeOf(key: Int, value: Bitmap) = value.byteCount
@@ -147,6 +149,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         removeCallbacks(requestDetail)
         generation++
         worker.execute {
+            runCatching { annotations.close() }
             if (pdf.isInitialized()) pdf.value.close()
             cache.evictAll()
         }
@@ -184,6 +187,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         failed = false
         resetZoom()
         cancelClip()
+        links = emptyList()
         image = cache.get(key)
         crop = PageRegion.Full
         contentDescription = "Page ${page+1} of ${book.count}"
@@ -196,9 +200,11 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
                     cache.get(key)
                         ?: (if (pair) pdf.value.spread(index) else pdf.value.bitmap(index, 2560))
                             .also { cache.put(key, it) }
+                val targets = annotations.read(index, pair, bitmap.width, bitmap.height)
                 val bounds = if (detect) detectPaper(bitmap) else PageRegion.Full
                 post {
                     if (seq == generation) {
+                        links = targets
                         image = bitmap
                         crop = bounds
                         invalidate()
@@ -350,7 +356,20 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
                 override fun onDown(e: MotionEvent) = true
 
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                    if (isAttachedToWindow && !clipping) performClick()
+                    if (isAttachedToWindow && !clipping) {
+                        val view = image?.let { viewport(it) }
+                        val target =
+                            links.firstOrNull { link ->
+                                val rect = view?.project(link.area) ?: return@firstOrNull false
+                                e.x.toDouble() in rect.left..rect.right &&
+                                    e.y.toDouble() in rect.top..rect.bottom
+                            }
+                        if (target == null) performClick()
+                        else {
+                            host.hideTools()
+                            jump(target.destination)
+                        }
+                    }
                     return true
                 }
 
