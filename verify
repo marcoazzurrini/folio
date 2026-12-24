@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Run real Folio checks and keep independent evidence for each run."""
+import argparse
+import datetime
+import fcntl
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import xml.etree.ElementTree as ET
+
+root = Path(__file__).resolve().parent
+os.chdir(root)
+args = argparse.ArgumentParser()
+args.add_argument("mode", choices=["doctor", "core", "stress", "design", "all"], nargs="?", default="core")
+args.add_argument("--seed", type=int, default=20261224)
+args.add_argument("--cases", type=int)
+opt = args.parse_args()
+cases = opt.cases if opt.cases is not None else (100000 if opt.mode == "stress" else 2000)
+if not (0 < cases <= 1000000 and -(2**63) <= opt.seed < 2**63):
+    args.error("Use 1..1000000 cases and a signed 64-bit seed")
+
+local_java = Path("/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home")
+if not os.getenv("JAVA_HOME") and local_java.is_dir():
+    os.environ["JAVA_HOME"] = str(local_java)
+java = str(Path(os.environ["JAVA_HOME"]) / "bin/java") if os.getenv("JAVA_HOME") else "java"
+penna = shutil.which("penna")
+cli = Path("../penna/dist/cli.js")
+design = [penna] if penna else (["node", str(cli)] if cli.exists() and shutil.which("node") else [])
+if opt.mode == "doctor":
+    print("Root", root)
+    print("Penna", design or "unavailable (optional)")
+    print("Android app", "present" if Path("app").exists() else "not implemented")
+    for p in ["gradlew", "gradle/wrapper/gradle-wrapper.jar", "reading/build.gradle.kts"]:
+        if not Path(p).is_file():
+            sys.exit("Missing " + p)
+    if not os.access("gradlew", os.X_OK):
+        sys.exit("gradlew is not executable")
+    version = subprocess.run([java, "-version"], capture_output=True, text=True, check=True).stderr
+    print(version.strip())
+    if not re.search(r'version "21[."]', version):
+        sys.exit("Set JAVA_HOME to JDK 21")
+    sys.exit(0)
+
+base = root / ".verification"
+base.mkdir(exist_ok=True)
+lock = (base / "run.lock").open("a")
+try:
+    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except BlockingIOError:
+    sys.exit("Another verification run owns this checkout")
+stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+out = Path(tempfile.mkdtemp(prefix=stamp+"-"+opt.mode+"-", dir=base))
+print("Evidence", out, flush=True)
+
+def run(label, command, source=None):
+    result = subprocess.run(command, input=source, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    (out / (label+".log")).write_text(" ".join(command)+"\n"+(source or "")+"\n"+result.stdout)
+    if label == "gradle":
+        for report in Path("reading/build/test-results/test").glob("TEST-*.xml"):
+            shutil.copy2(report, out)
+    if result.returncode:
+        sys.exit(result.stdout[-2000:] or "Failed "+label)
+    return result.stdout
+
+summary = []
+if opt.mode != "design":
+    run("doctor", [sys.executable, "verify", "doctor"])
+    cmd = ["./gradlew", ":reading:test", "--rerun-tasks", "--no-build-cache", "--console=plain",
+           f"-Pseed={opt.seed}", f"-Pcases={cases}"]
+    log = run("gradle", cmd)
+    if "> Task :reading:test\n" not in log:
+        sys.exit("No fresh test execution")
+    expected = {"PageViewportTest", "ClipJourneyTest", "RasterIntegrationTest", "ViewportPropertiesTest", "ViewportFuzzTest"}
+    total = 0
+    for xml in Path("reading/build/test-results/test").glob("TEST-*.xml"):
+        suite = ET.parse(xml).getroot()
+        if any(int(suite.get(k, 0)) for k in ("failures", "errors", "skipped")) or not suite.findall("testcase"):
+            sys.exit("Incomplete suite "+xml.name)
+        expected.discard(suite.attrib["name"].split(".")[-1])
+        total += len(suite.findall("testcase"))
+    if expected:
+        sys.exit(f"Missing suites {expected}")
+    summary.append(f"JVM: {total} tests, seed {opt.seed}, {cases} cases per generated test")
+if opt.mode in ("design","all"):
+    if not design:
+        sys.exit("Penna CLI required for design checks")
+    code = Path("verification/penna.js").read_text()
+    log = run("design", design+["exec","-"], code)
+    count = re.search(r"frames=(\d+)", log)
+    if not count or len(re.findall(r"^Check .*: no layout problems",log,re.M)) != int(count[1]):
+        sys.exit("Missing or failed frame checks, see design.log")
+    shots = re.findall(r"^Screenshot .*: (/.+\.png)$",log,re.M)
+    if len(shots) != 4 or len(re.findall(r"^Motion .*",log,re.M)) != 2:
+        sys.exit("Missing motion or screenshot evidence")
+    for shot in shots:
+        shutil.copy2(shot, out)
+    summary.append(f"Penna: {count[1]} layout checks, review four images manually")
+summary.append("Android runtime and physical tablet: not tested")
+(out / "summary.txt").write_text("\n".join(summary)+"\n")
+print(*summary,sep="\n")

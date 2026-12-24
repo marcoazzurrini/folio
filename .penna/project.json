@@ -1,0 +1,42 @@
+{
+ "version": 2,
+ "pages": [
+  "01-foundations",
+  "02-components",
+  "03-patterns",
+  "04-screens-landscape",
+  "05-screens-portrait"
+ ],
+ "variables": {
+  "paper": "#FFFFFF",
+  "ground": "#F6F5F1",
+  "ink": "#222725",
+  "muted": "#636B67",
+  "line": "#DFE1DB",
+  "accent": "#156D60",
+  "wash": "#DDEDE6",
+  "mark": "#FFE39A",
+  "night": "#202727",
+  "fast": "160ms",
+  "target": "48px",
+  "gutter": "32px",
+  "ease-out": "cubic-bezier(0.23,1,0.32,1)",
+  "ease-drawer": "cubic-bezier(0.32,0.72,0,1)",
+  "ease-in-out": "cubic-bezier(0.77,0,0.175,1)",
+  "press": "120ms",
+  "panel": "240ms",
+  "lift": "280ms",
+  "shadow-float": "0 0 0 1px #18282012,0 2px 4px #1427200a,0 6px 16px -4px #1427201a,0 18px 38px -12px #1427201f",
+  "shadow-panel": "0 0 0 1px #12251c0d,0 3px 6px #12251c0a,0 12px 26px -8px #12251c21,0 28px 64px -16px #12251c26"
+ },
+ "themes": {
+  "dark": {
+   "ground": "#202727",
+   "ink": "#F6F5F1",
+   "muted": "#B6C2BD",
+   "line": "#424B47",
+   "accent": "#93DCCA",
+   "wash": "#284740"
+  }
+ }
+}

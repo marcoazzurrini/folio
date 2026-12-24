@@ -1,0 +1,2472 @@
+{
+ "version": 2,
+ "name": "03   Patterns",
+ "children": [
+  {
+   "id": "6T5TA",
+   "type": "frame",
+   "name": "Patterns",
+   "style": {
+    "width": 1280,
+    "background": "var(--ground)",
+    "padding": 64,
+    "fontFamily": "Inter"
+   },
+   "children": [
+    {
+     "id": "sY6Xg",
+     "type": "frame",
+     "name": "Stack",
+     "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 34
+     },
+     "children": [
+      {
+       "id": "RMU6i",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 7
+       },
+       "children": [
+        {
+         "id": "AL27J",
+         "type": "ref",
+         "ref": "2mEBc",
+         "style": {},
+         "overrides": {},
+         "name": "Folio mark"
+        },
+        {
+         "id": "LVuNe",
+         "type": "text",
+         "name": "Folio",
+         "text": "Folio",
+         "style": {
+          "fontSize": 26,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-.04em"
+         }
+        },
+        {
+         "id": "PLdzp",
+         "type": "frame",
+         "name": "Space",
+         "style": {
+          "flex": 1
+         },
+         "children": []
+        },
+        {
+         "id": "UYQtb",
+         "type": "text",
+         "name": "DESIGN SYSTEM     /     03",
+         "text": "DESIGN SYSTEM     /     03",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        }
+       ]
+      },
+      {
+       "id": "UmWMy",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "M5RSi",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 6
+       },
+       "children": [
+        {
+         "id": "FQgQv",
+         "type": "text",
+         "name": "Patterns",
+         "text": "Patterns",
+         "style": {
+          "fontSize": 54,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-0.035em"
+         }
+        },
+        {
+         "id": "EH7sD",
+         "type": "text",
+         "name": "Reading position and ink stay conne",
+         "text": "Reading position and ink stay connected across changes in orientation.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "BeUvU",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 80
+       },
+       "children": [
+        {
+         "id": "rVHCR",
+         "type": "frame",
+         "name": "Layout",
+         "style": {
+          "display": "flex",
+          "flexDirection": "row",
+          "width": 388,
+          "height": 242,
+          "border": "1px solid var(--line)",
+          "borderRadius": 12,
+          "background": "var(--paper)",
+          "overflow": "hidden"
+         },
+         "children": [
+          {
+           "id": "bJanX",
+           "type": "frame",
+           "name": "Canvas",
+           "style": {
+            "flex": 1,
+            "background": "var(--wash)",
+            "display": "grid",
+            "placeItems": "center"
+           },
+           "children": [
+            {
+             "id": "aAa9W",
+             "type": "text",
+             "name": "Canvas",
+             "text": "Canvas",
+             "style": {
+              "fontSize": 15,
+              "fontWeight": 550,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            }
+           ]
+          },
+          {
+           "id": "tuydW",
+           "type": "frame",
+           "name": "PDF",
+           "style": {
+            "flex": 1,
+            "background": "var(--paper)",
+            "display": "grid",
+            "placeItems": "center"
+           },
+           "children": [
+            {
+             "id": "sJvz6",
+             "type": "text",
+             "name": "PDF",
+             "text": "PDF",
+             "style": {
+              "fontSize": 15,
+              "fontWeight": 550,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "T3pdb",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "4vpZK",
+           "type": "text",
+           "name": "Study in landscape",
+           "text": "Study in landscape",
+           "style": {
+            "fontSize": 36,
+            "fontWeight": 500,
+            "color": "var(--ink)",
+            "lineHeight": 1.35,
+            "fontFamily": "Georgia",
+            "letterSpacing": "-0.035em"
+           }
+          },
+          {
+           "id": "L58iA",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "f93fg",
+             "type": "text",
+             "name": "Fit the page to the full height",
+             "text": "Fit the page to the full height",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "AkuFw",
+             "type": "text",
+             "name": "Write on the left. Pinch or pan the",
+             "text": "Write on the left. Pinch or pan the right page independently. Drag the divider between 35% and 65%, or double-tap to reset.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "8bNEG",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "wafg2",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 80
+       },
+       "children": [
+        {
+         "id": "4dzSQ",
+         "type": "frame",
+         "name": "Portrait options",
+         "style": {
+          "width": 388
+         },
+         "children": [
+          {
+           "id": "LYmeq",
+           "type": "frame",
+           "name": "Row",
+           "style": {
+            "display": "flex",
+            "alignItems": "center",
+            "gap": 24
+           },
+           "children": [
+            {
+             "id": "UwPsg",
+             "type": "frame",
+             "name": "Layout",
+             "style": {
+              "display": "flex",
+              "flexDirection": "column",
+              "width": 175,
+              "height": 280,
+              "border": "1px solid var(--line)",
+              "borderRadius": 12,
+              "background": "var(--paper)",
+              "overflow": "hidden"
+             },
+             "children": [
+              {
+               "id": "CDMHR",
+               "type": "frame",
+               "name": "PDF",
+               "style": {
+                "flex": 1,
+                "background": "var(--paper)",
+                "display": "grid",
+                "placeItems": "center"
+               },
+               "children": [
+                {
+                 "id": "E8DgQ",
+                 "type": "text",
+                 "name": "PDF",
+                 "text": "PDF",
+                 "style": {
+                  "fontSize": 15,
+                  "fontWeight": 550,
+                  "color": "var(--ink)",
+                  "lineHeight": 1.35
+                 }
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "id": "vHKZB",
+             "type": "frame",
+             "name": "Layout",
+             "style": {
+              "display": "flex",
+              "flexDirection": "column",
+              "width": 175,
+              "height": 280,
+              "border": "1px solid var(--line)",
+              "borderRadius": 12,
+              "background": "var(--paper)",
+              "overflow": "hidden"
+             },
+             "children": [
+              {
+               "id": "earzn",
+               "type": "frame",
+               "name": "PDF",
+               "style": {
+                "flex": 3,
+                "background": "var(--paper)",
+                "display": "grid",
+                "placeItems": "center"
+               },
+               "children": [
+                {
+                 "id": "4TkfG",
+                 "type": "text",
+                 "name": "PDF",
+                 "text": "PDF",
+                 "style": {
+                  "fontSize": 15,
+                  "fontWeight": 550,
+                  "color": "var(--ink)",
+                  "lineHeight": 1.35
+                 }
+                }
+               ]
+              },
+              {
+               "id": "d3UGU",
+               "type": "frame",
+               "name": "Canvas",
+               "style": {
+                "flex": 2,
+                "background": "var(--wash)",
+                "display": "grid",
+                "placeItems": "center"
+               },
+               "children": [
+                {
+                 "id": "dNBHj",
+                 "type": "text",
+                 "name": "Canvas",
+                 "text": "Canvas",
+                 "style": {
+                  "fontSize": 15,
+                  "fontWeight": 550,
+                  "color": "var(--ink)",
+                  "lineHeight": 1.35
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "Pqm2j",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "GFCtP",
+           "type": "text",
+           "name": "Rotate to portrait",
+           "text": "Rotate to portrait",
+           "style": {
+            "fontSize": 36,
+            "fontWeight": 500,
+            "color": "var(--ink)",
+            "lineHeight": 1.35,
+            "fontFamily": "Georgia",
+            "letterSpacing": "-0.035em"
+           }
+          },
+          {
+           "id": "BK7yE",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "9yF6L",
+             "type": "text",
+             "name": "Keep the same passage in view",
+             "text": "Keep the same passage in view",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "veEQY",
+             "type": "text",
+             "name": "Show the PDF above the writing area",
+             "text": "Show the PDF above the writing area. Close the notebook for a full page. Restore the last divider position on return.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "D6HV9",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "zMz5C",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 70
+       },
+       "children": [
+        {
+         "id": "vmdu8",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "mxdnd",
+           "type": "text",
+           "name": "01     INPUT",
+           "text": "01     INPUT",
+           "style": {
+            "fontSize": 12,
+            "fontWeight": 650,
+            "color": "var(--muted)",
+            "lineHeight": 1.35,
+            "letterSpacing": "1.6px"
+           }
+          },
+          {
+           "id": "xDUpq",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "HD4Ne",
+             "type": "text",
+             "name": "Pen writes. Fingers navigate.",
+             "text": "Pen writes. Fingers navigate.",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "cjfBJ",
+             "type": "text",
+             "name": "Ignore palm contacts while the S Pe",
+             "text": "Ignore palm contacts while writing. Two fingers move the notebook. Tap the PDF to toggle the right-edge controls without resizing the page.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "6fQ6g",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "9Txh6",
+           "type": "text",
+           "name": "02     CONTINUITY",
+           "text": "02     CONTINUITY",
+           "style": {
+            "fontSize": 12,
+            "fontWeight": 650,
+            "color": "var(--muted)",
+            "lineHeight": 1.35,
+            "letterSpacing": "1.6px"
+           }
+          },
+          {
+           "id": "GS2Ng",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "qeEDR",
+             "type": "text",
+             "name": "One notebook per book",
+             "text": "One notebook per book",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "G6yYM",
+             "type": "text",
+             "name": "Anchor each note to the source page",
+             "text": "Anchor each note to the source page. Turning pages keeps the canvas open. Tap a page link to return to the passage.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "PsHNi",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "Kj8Ez",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 70
+       },
+       "children": [
+        {
+         "id": "QbGGy",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "UcXfC",
+           "type": "text",
+           "name": "03     LIBRARY",
+           "text": "03     LIBRARY",
+           "style": {
+            "fontSize": 12,
+            "fontWeight": 650,
+            "color": "var(--muted)",
+            "lineHeight": 1.35,
+            "letterSpacing": "1.6px"
+           }
+          },
+          {
+           "id": "8CSF4",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "A7a76",
+             "type": "text",
+             "name": "Import and organize",
+             "text": "Import and organize",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "dBdc4",
+             "type": "text",
+             "name": "Add PDFs from Android Files. Long-p",
+             "text": "Add PDFs from Android Files. Long-press a cover to select several books, then add them to a collection. Preserve progress on removal from a collection.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "id": "MsB5Y",
+         "type": "frame",
+         "name": "Stack",
+         "style": {
+          "display": "flex",
+          "flexDirection": "column",
+          "gap": 18
+         },
+         "children": [
+          {
+           "id": "4hXrv",
+           "type": "text",
+           "name": "04     RECOVERY",
+           "text": "04     RECOVERY",
+           "style": {
+            "fontSize": 12,
+            "fontWeight": 650,
+            "color": "var(--muted)",
+            "lineHeight": 1.35,
+            "letterSpacing": "1.6px"
+           }
+          },
+          {
+           "id": "xPT2t",
+           "type": "frame",
+           "name": "Stack",
+           "style": {
+            "display": "flex",
+            "flexDirection": "column",
+            "gap": 6
+           },
+           "children": [
+            {
+             "id": "dZix7",
+             "type": "text",
+             "name": "Keep ink local",
+             "text": "Keep ink local",
+             "style": {
+              "fontSize": 19,
+              "fontWeight": 600,
+              "color": "var(--ink)",
+              "lineHeight": 1.35
+             }
+            },
+            {
+             "id": "DEa2N",
+             "type": "text",
+             "name": "Save strokes on pen-up. If a PDF mo",
+             "text": "Save strokes on pen-up. If a PDF moves, keep its notes and offer Relink PDF. If saving fails, keep unsaved ink in memory and offer Retry or Export.",
+             "style": {
+              "fontSize": 16,
+              "fontWeight": 400,
+              "color": "var(--muted)",
+              "lineHeight": 1.55,
+              "maxWidth": 510
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "x": 0,
+   "y": 0
+  },
+  {
+   "id": "4vz5R",
+   "type": "frame",
+   "name": "PDF navigation",
+   "style": {
+    "width": 1280,
+    "background": "var(--ground)",
+    "padding": 64,
+    "fontFamily": "Inter"
+   },
+   "children": [
+    {
+     "id": "tfNeC",
+     "type": "frame",
+     "name": "Stack",
+     "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 34
+     },
+     "children": [
+      {
+       "id": "eF9Sw",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 7
+       },
+       "children": [
+        {
+         "id": "kTcKQ",
+         "type": "ref",
+         "ref": "2mEBc",
+         "style": {},
+         "overrides": {},
+         "name": "Folio mark"
+        },
+        {
+         "id": "LkXzG",
+         "type": "text",
+         "name": "Folio",
+         "text": "Folio",
+         "style": {
+          "fontSize": 26,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-.04em"
+         }
+        },
+        {
+         "id": "iNavP",
+         "type": "frame",
+         "name": "Space",
+         "style": {
+          "flex": 1
+         },
+         "children": []
+        },
+        {
+         "id": "LKmzN",
+         "type": "text",
+         "name": "DESIGN SYSTEM     /     03",
+         "text": "DESIGN SYSTEM     /     03",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        }
+       ]
+      },
+      {
+       "id": "gtVC3",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "2spFp",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 6
+       },
+       "children": [
+        {
+         "id": "FV7Kn",
+         "type": "text",
+         "name": "PDF navigation",
+         "text": "PDF navigation",
+         "style": {
+          "fontSize": 54,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-0.035em"
+         }
+        },
+        {
+         "id": "7wATQ",
+         "type": "text",
+         "name": "Interaction specifications for the ",
+         "text": "Interaction specifications for the tablet prototype.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "FULgR",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "S6VKP",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "sRyx3",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "Rya9b",
+           "type": "icon",
+           "icon": "move-horizontal",
+           "name": "move-horizontal",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "XWayg",
+           "type": "text",
+           "name": "Page turns",
+           "text": "Page turns",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "sG2Bh",
+         "type": "text",
+         "name": "Start in horizontal mode. Swipe lef",
+         "text": "Start in horizontal mode. Swipe left for the next page or spread and right to go back. Keep the notebook fixed. In vertical mode scroll continuously. At higher zoom, drag pans and pinch restores fit.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "fRtXB",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "bWjiG",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "q8HzX",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "mJexs",
+           "type": "icon",
+           "icon": "scan",
+           "name": "scan",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "ejjjA",
+           "type": "text",
+           "name": "Margin detection",
+           "text": "Margin detection",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "dKnTJ",
+         "type": "text",
+         "name": "Estimate blank borders across neigh",
+         "text": "Estimate blank borders across neighboring pages. Keep captions, folios, code and annotations inside a safety margin. Use original bounds for uncertain scans. Save manual overrides per book and offer Reset.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "H4P4c",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "hSxqA",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "yf8YZ",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "46VZP",
+           "type": "icon",
+           "icon": "zoom-in",
+           "name": "zoom-in",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "58QDx",
+           "type": "text",
+           "name": "Smart zoom",
+           "text": "Smart zoom",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "acQfB",
+         "type": "text",
+         "name": "Double-tap a figure, listing or tab",
+         "text": "Double-tap a figure, listing or table to isolate it. Keep code spacing and allow two-axis panning. Double-tap again or close to restore the previous scale and anchor. Fall back to zooming around the tap.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "JUL3M",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "kwj6p",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "veS52",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "GSvzs",
+           "type": "icon",
+           "icon": "moon",
+           "name": "moon",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "EAYKU",
+           "type": "text",
+           "name": "Night and focus",
+           "text": "Night and focus",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "nDpvg",
+         "type": "text",
+         "name": "Adapt text, paper and highlight con",
+         "text": "Adapt text, paper and highlight contrast. Preserve original image colors. Offer Original for diagrams and scans. Notebook color is independent. In focus mode a tap reveals only Exit focus.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "TiaKv",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "kurwN",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "tgYJR",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "KHqvw",
+           "type": "icon",
+           "icon": "history",
+           "name": "history",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "TUkuh",
+           "type": "text",
+           "name": "History and resume",
+           "text": "History and resume",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "MCBzc",
+         "type": "text",
+         "name": "Save both sides of each section jum",
+         "text": "Save both sides of each section jump. Back and Forward restore page, offset and zoom. A new jump clears Forward. On reopening, restore the active book, split, notebook position and tools.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "x": 1400,
+   "y": 0
+  },
+  {
+   "id": "aiv6q",
+   "type": "frame",
+   "name": "Ink & continuity",
+   "style": {
+    "width": 1280,
+    "background": "var(--ground)",
+    "padding": 64,
+    "fontFamily": "Inter"
+   },
+   "children": [
+    {
+     "id": "CQGKp",
+     "type": "frame",
+     "name": "Stack",
+     "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 34
+     },
+     "children": [
+      {
+       "id": "e4mYk",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 7
+       },
+       "children": [
+        {
+         "id": "m6La8",
+         "type": "ref",
+         "ref": "2mEBc",
+         "style": {},
+         "overrides": {},
+         "name": "Folio mark"
+        },
+        {
+         "id": "GXSfg",
+         "type": "text",
+         "name": "Folio",
+         "text": "Folio",
+         "style": {
+          "fontSize": 26,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-.04em"
+         }
+        },
+        {
+         "id": "Sjn6m",
+         "type": "frame",
+         "name": "Space",
+         "style": {
+          "flex": 1
+         },
+         "children": []
+        },
+        {
+         "id": "amXJ5",
+         "type": "text",
+         "name": "DESIGN SYSTEM     /     03",
+         "text": "DESIGN SYSTEM     /     03",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        }
+       ]
+      },
+      {
+       "id": "zm9EU",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "2fMHH",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 6
+       },
+       "children": [
+        {
+         "id": "vMnZY",
+         "type": "text",
+         "name": "Ink & continuity",
+         "text": "Ink & continuity",
+         "style": {
+          "fontSize": 54,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-0.035em"
+         }
+        },
+        {
+         "id": "9mXtD",
+         "type": "text",
+         "name": "Interaction specifications for the ",
+         "text": "Interaction specifications for the tablet prototype.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "tmaHD",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "S9eh4",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "6ckkQ",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "RGSsY",
+           "type": "icon",
+           "icon": "scissors",
+           "name": "scissors",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "jQUDe",
+           "type": "text",
+           "name": "Select and place",
+           "text": "Select and place",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "BHPyQ",
+         "type": "text",
+         "name": "Long-press a diagram or drag select",
+         "text": "Long-press a diagram or drag selection handles. Cross the divider to place a copy at the drop point. Add to canvas places it at the visible center. Cancel outside the target or undo the drop.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "zd52X",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "7Yj7d",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "MYFSr",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "NHvyA",
+           "type": "icon",
+           "icon": "link-2",
+           "name": "link-2",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "2FdSs",
+           "type": "text",
+           "name": "Source and notebook",
+           "text": "Source and notebook",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "gJ6dg",
+         "type": "text",
+         "name": "Store document ID, page and region ",
+         "text": "Store document ID, page and region in original PDF coordinates. Reopen the linked passage after cropping or rotation. Keep the clip if the source moves and offer Relink.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "FBxuW",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "qpGrE",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "2EWrR",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "CMecq",
+           "type": "icon",
+           "icon": "pen-tool",
+           "name": "pen-tool",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "t95NU",
+           "type": "text",
+           "name": "Infinite canvas",
+           "text": "Infinite canvas",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "RASB2",
+         "type": "text",
+         "name": "S Pen writes and two fingers pan or",
+         "text": "S Pen writes and two fingers pan or pinch the notebook independently. Extend in every direction. Keep ink sharp on zoom, ignore palm touches and retain the same point under the pinch.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "uR8rw",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "Tz6Zy",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "JwGs9",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "9Kqjb",
+           "type": "icon",
+           "icon": "vibrate",
+           "name": "vibrate",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "xi5SQ",
+           "type": "text",
+           "name": "Feedback and motion",
+           "text": "Feedback and motion",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "45vaq",
+         "type": "text",
+         "name": "Use one light haptic on a successfu",
+         "text": "Use one light haptic on a drop or page snap. Respect system haptics and reduced motion. Keep ink immediate. A panel fades in over 160 ms and settles in 240 ms.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      },
+      {
+       "id": "jsep8",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 16
+       },
+       "children": [
+        {
+         "id": "B86D5",
+         "type": "frame",
+         "name": "Divider",
+         "style": {
+          "height": 1,
+          "background": "var(--line)"
+         },
+         "children": []
+        },
+        {
+         "id": "UjfiT",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 16
+         },
+         "children": [
+          {
+           "id": "ZwFYD",
+           "type": "icon",
+           "icon": "hard-drive",
+           "name": "hard-drive",
+           "style": {
+            "color": "var(--accent)",
+            "width": 24,
+            "height": 24
+           }
+          },
+          {
+           "id": "A5JRL",
+           "type": "text",
+           "name": "Offline by default",
+           "text": "Offline by default",
+           "style": {
+            "fontSize": 21,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "UpFJs",
+         "type": "text",
+         "name": "Commit strokes locally on pen-up. K",
+         "text": "Commit strokes locally on pen-up. Keep a recoverable draft on failure. Enable backups only after choosing a destination. Preview a restore, keep the current notebook as a copy and offer Retry on errors.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.55,
+          "maxWidth": 1010
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "x": 2800,
+   "y": 0
+  },
+  {
+   "id": "5ZRGm",
+   "type": "frame",
+   "name": "Motion & feedback",
+   "style": {
+    "width": 1280,
+    "background": "var(--ground)",
+    "padding": 64,
+    "fontFamily": "Inter"
+   },
+   "children": [
+    {
+     "id": "sBCPJ",
+     "type": "frame",
+     "name": "Stack",
+     "style": {
+      "display": "flex",
+      "flexDirection": "column",
+      "gap": 34
+     },
+     "children": [
+      {
+       "id": "BJbet",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 7
+       },
+       "children": [
+        {
+         "id": "gMStt",
+         "type": "ref",
+         "ref": "2mEBc",
+         "style": {},
+         "overrides": {},
+         "name": "Folio mark"
+        },
+        {
+         "id": "iZJQp",
+         "type": "text",
+         "name": "Folio",
+         "text": "Folio",
+         "style": {
+          "fontSize": 26,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-.04em"
+         }
+        },
+        {
+         "id": "RkcTT",
+         "type": "frame",
+         "name": "Space",
+         "style": {
+          "flex": 1
+         },
+         "children": []
+        },
+        {
+         "id": "sCzEb",
+         "type": "text",
+         "name": "DESIGN SYSTEM     /     03d",
+         "text": "DESIGN SYSTEM     /     03d",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        }
+       ]
+      },
+      {
+       "id": "3jpDF",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "WgLEb",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 6
+       },
+       "children": [
+        {
+         "id": "FPSgb",
+         "type": "text",
+         "name": "Motion & feedback",
+         "text": "Motion & feedback",
+         "style": {
+          "fontSize": 54,
+          "fontWeight": 500,
+          "color": "var(--ink)",
+          "lineHeight": 1.35,
+          "fontFamily": "Georgia",
+          "letterSpacing": "-0.035em"
+         }
+        },
+        {
+         "id": "cnRsc",
+         "type": "text",
+         "name": "Keep the reading position fixed. Le",
+         "text": "Keep the reading position fixed. Let the active control show what changed.",
+         "style": {
+          "fontSize": 18,
+          "fontWeight": 400,
+          "color": "var(--muted)",
+          "lineHeight": 1.35
+         }
+        }
+       ]
+      },
+      {
+       "id": "uJEAC",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 18
+       },
+       "children": [
+        {
+         "id": "qBnQD",
+         "type": "text",
+         "name": "PLAY    /    SELECT A TOOL AND AN I",
+         "text": "PLAY    /    SELECT A TOOL AND AN INK COLOR",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        },
+        {
+         "id": "RKqxN",
+         "type": "frame",
+         "name": "Row",
+         "style": {
+          "display": "flex",
+          "alignItems": "center",
+          "gap": 36
+         },
+         "children": [
+          {
+           "id": "Xwuvc",
+           "type": "ref",
+           "ref": "XtgxT",
+           "style": {},
+           "overrides": {},
+           "name": "Ink palette"
+          },
+          {
+           "id": "CjnsQ",
+           "type": "ref",
+           "ref": "uRVwC",
+           "style": {},
+           "overrides": {},
+           "name": "Resume"
+          },
+          {
+           "id": "SBSD9",
+           "type": "ref",
+           "ref": "pK3Jw",
+           "style": {},
+           "overrides": {},
+           "name": "Import PDF"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "5vcF6",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "Heqk4",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "kHHgX",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "P7pGs",
+           "type": "text",
+           "name": "Immediate",
+           "text": "Immediate",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "VLCVM",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "vzr7f",
+           "type": "text",
+           "name": "Ink and page content",
+           "text": "Ink and page content",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "MErZi",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "7xfhK",
+           "type": "text",
+           "name": "Draw at contact. Keep page text fix",
+           "text": "Draw at contact. Keep page text fixed when the rail appears.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "X2nxi",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "ZScMF",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "ngHui",
+           "type": "text",
+           "name": "120 ms",
+           "text": "120 ms",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "Sekqp",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "XjsRC",
+           "type": "text",
+           "name": "Press and release",
+           "text": "Press and release",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "hWL4P",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "6APQR",
+           "type": "text",
+           "name": "Compress to 97% on press. Keep the ",
+           "text": "Compress to 97% on press. Keep the 48 dp target.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "AFNE2",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "2aTTQ",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "SwbYe",
+           "type": "text",
+           "name": "160 ms",
+           "text": "160 ms",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "FcpKn",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "7kQL5",
+           "type": "text",
+           "name": "Tool selection",
+           "text": "Tool selection",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "Z3fMX",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "6ArCE",
+           "type": "text",
+           "name": "Slide the highlight to the active t",
+           "text": "Slide the highlight to the active tool. Ring the chosen color.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "WDkj4",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "cDaPN",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "Dk6Wr",
+           "type": "text",
+           "name": "160 / 120 ms",
+           "text": "160 / 120 ms",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "fayQy",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "hHVYX",
+           "type": "text",
+           "name": "Reader rail",
+           "text": "Reader rail",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "wCEe4",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "Nnuet",
+           "type": "text",
+           "name": "Reveal from the right edge. Retract",
+           "text": "Reveal from the right edge. Retract along the same path.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "UwxgW",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "X5tbR",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "CpTjE",
+           "type": "text",
+           "name": "240 / 160 ms",
+           "text": "240 / 160 ms",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "J8bHU",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "3Lg6H",
+           "type": "text",
+           "name": "Panels and detail",
+           "text": "Panels and detail",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "JgQw9",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "qVS2b",
+           "type": "text",
+           "name": "Move sheets 20 dp from the right. O",
+           "text": "Move sheets 20 dp from the right. Open detail from 97% at its center.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "p32JC",
+       "type": "frame",
+       "name": "Row",
+       "style": {
+        "display": "flex",
+        "alignItems": "center",
+        "gap": 20
+       },
+       "children": [
+        {
+         "id": "Simbp",
+         "type": "frame",
+         "name": "Timing",
+         "style": {
+          "width": 164
+         },
+         "children": [
+          {
+           "id": "qHQ8k",
+           "type": "text",
+           "name": "280 ms",
+           "text": "280 ms",
+           "style": {
+            "fontSize": 20,
+            "fontWeight": 550,
+            "color": "var(--accent)",
+            "lineHeight": 1.35,
+            "fontVariantNumeric": "tabular-nums"
+           }
+          }
+         ]
+        },
+        {
+         "id": "YqA25",
+         "type": "frame",
+         "name": "Control",
+         "style": {
+          "width": 255
+         },
+         "children": [
+          {
+           "id": "y3Ncf",
+           "type": "text",
+           "name": "Clip placement",
+           "text": "Clip placement",
+           "style": {
+            "fontSize": 18,
+            "fontWeight": 600,
+            "color": "var(--ink)",
+            "lineHeight": 1.35
+           }
+          }
+         ]
+        },
+        {
+         "id": "hDmsR",
+         "type": "frame",
+         "name": "Behavior",
+         "style": {
+          "width": 660
+         },
+         "children": [
+          {
+           "id": "KE2tT",
+           "type": "text",
+           "name": "Move the figure from its source to ",
+           "text": "Move the figure from its source to the divider, then into the notebook. In the app, follow the pen until release.",
+           "style": {
+            "fontSize": 17,
+            "fontWeight": 400,
+            "color": "var(--muted)",
+            "lineHeight": 1.55
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "id": "6XDhc",
+       "type": "frame",
+       "name": "Divider",
+       "style": {
+        "height": 1,
+        "background": "var(--line)"
+       },
+       "children": []
+      },
+      {
+       "id": "59ZM5",
+       "type": "frame",
+       "name": "Stack",
+       "style": {
+        "display": "flex",
+        "flexDirection": "column",
+        "gap": 18
+       },
+       "children": [
+        {
+         "id": "mXrWc",
+         "type": "text",
+         "name": "REDUCED MOTION",
+         "text": "REDUCED MOTION",
+         "style": {
+          "fontSize": 12,
+          "fontWeight": 650,
+          "color": "var(--muted)",
+          "lineHeight": 1.35,
+          "letterSpacing": "1.6px"
+         }
+        },
+        {
+         "id": "RFRZy",
+         "type": "text",
+         "name": "Show the final state immediately. K",
+         "text": "Show the final state immediately. Keep selection rings, highlights and labels visible.",
+         "style": {
+          "fontSize": 17,
+          "fontWeight": 450,
+          "color": "var(--muted)",
+          "lineHeight": 1.35
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "x": 4200,
+   "y": 0
+  }
+ ]
+}
