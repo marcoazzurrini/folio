@@ -2,7 +2,7 @@
 
 An offline EPUB and PDF reader and study notebook for Android tablets, designed around the Samsung Galaxy Tab S8 Ultra.
 
-[Download Folio 0.4.1 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.4.1/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.4.1)
+[Download Folio 0.4.2 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.4.2/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.4.2)
 
 ## Try it
 
@@ -21,7 +21,7 @@ Tap a linked table-of-contents entry to open its destination page. Folio follows
 Choose **Add book** and select a DRM-free, reflowable EPUB 2 or 3 file. Folio reads the book metadata, cover and reading order locally. A wide reader uses two columns by default. Study and portrait reflow into a single column when the pane gets narrower.
 
 - Tap the text for **Contents**, **Search book**, a bookmark and **Reading appearance**. Swipe horizontally to turn pages. The thin line below the text moves through the whole book. The curved arrow takes you back after a jump.
-- In **Reading appearance**, choose Serif, Sans or Mono, adjust type size, line spacing and margins, and switch between Paper, Sepia, Night and White. Folio remembers these choices per book. The footer shows the page within this section and an estimated percentage through the book.
+- EPUBs default to [Libron](https://github.com/nicoverbruggen/libron/releases/tag/v0.33) by Nico Verbruggen. All four styles are bundled offline under the [SIL Open Font License](app/src/main/assets/fonts/LICENSE). Explicit per-book font choices are preserved. In **Reading appearance**, choose Libron, Serif, Sans or Mono, adjust type size, line spacing and margins, and switch between Paper, Sepia, Night and White. Folio remembers these choices per book. The footer shows the page within this section and an estimated percentage through the book.
 - Long-press text, extend the selection and choose **Highlight**. Find saved passages under **Reading appearance → Highlights** or **Bookmarks**. Select a highlight to open or remove it. Search shows up to 100 matches. Highlight painting requires a WebView with CSS Custom Highlight support.
 - In Study, choose **Clip** and draw a box over the passage. A snapshot goes into the notebook. Tap **Passage** underneath to return to the reading position. Text bookmarks, highlights and reading positions use offsets within the section so they survive changes in pagination.
 

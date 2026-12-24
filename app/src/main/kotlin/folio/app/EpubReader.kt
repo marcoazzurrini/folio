@@ -155,7 +155,19 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                 listOf("#19201f", "#e1e6de", "#87cfbd", "#252e2c"),
                 listOf("#ffffff", "#141918", "#126b5f", "#f0f3f2"),
             )
-        val faces = listOf("serif", "sans-serif", "monospace")
+        // The first three indices are stored in existing per-book preferences.
+        val faces =
+            listOf(
+                "Serif" to "serif",
+                "Sans" to "sans-serif",
+                "Mono" to "monospace",
+                "Libron" to "Libron, serif",
+            )
+        const val DEFAULT_FACE = 3
+        private val fonts =
+            listOf("Regular", "Bold", "Italic", "BoldItalic").associate {
+                "https://folio.invalid/fonts/Libron-$it.woff2" to "fonts/Libron-$it.woff2"
+            }
     }
 
     private fun dp(value: Int) = (value * d).roundToInt()
@@ -182,6 +194,13 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                     ): WebResourceResponse? {
                         if (request.isForMainFrame && request.url.scheme == "data") return null
                         val url = request.url
+                        fonts[url.toString()]?.let { asset ->
+                            return WebResourceResponse(
+                                "font/woff2",
+                                null,
+                                context.assets.open(asset),
+                            )
+                        }
                         figures[url.toString()]?.let {
                             return WebResourceResponse(it.mime, null, it.bytes.inputStream())
                         }
@@ -278,7 +297,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
         val size = prefs.getInt("size", 21)
         val leading = prefs.getInt("leading", 155) / 100.0
         val margin = prefs.getInt("margin", 38)
-        val face = faces[prefs.getInt("face", 0)]
+        val face = faces[prefs.getInt("face", DEFAULT_FACE)].second
         val spread = host.settings.getBoolean("spread", true)
         worker.execute {
             if (closed || id != generation) return@execute
@@ -290,7 +309,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                 val html =
                     """<!doctype html><html lang="${epub.language}" style="$style"><head>
                 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://folio.invalid; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+                <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://folio.invalid; font-src https://folio.invalid/fonts/; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
                 <style>$css</style></head><body class="${if(part.imageOnly)"plate" else if(spread)"spread" else ""}"><div id="folio-page"><article id="folio-text"><div dir="${if(epub.rtl)"rtl" else "auto"}">${part.html}</div></article></div></body></html>"""
                 post {
                     if (id != generation || closed) return@post

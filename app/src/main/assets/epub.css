@@ -1,3 +1,7 @@
+@font-face { font-family:Libron; font-weight:400; font-style:normal; src:url('https://folio.invalid/fonts/Libron-Regular.woff2') format('woff2'); }
+@font-face { font-family:Libron; font-weight:400; font-style:italic; src:url('https://folio.invalid/fonts/Libron-Italic.woff2') format('woff2'); }
+@font-face { font-family:Libron; font-weight:700; font-style:normal; src:url('https://folio.invalid/fonts/Libron-Bold.woff2') format('woff2'); }
+@font-face { font-family:Libron; font-weight:700; font-style:italic; src:url('https://folio.invalid/fonts/Libron-BoldItalic.woff2') format('woff2'); }
 * { box-sizing: border-box }
 html, body { height:100%; overflow:hidden; margin:0; padding:0; background:var(--paper); color:var(--ink); }
 body { font:var(--size)/var(--leading) var(--face); -webkit-text-size-adjust:100%; }

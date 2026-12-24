@@ -22,6 +22,18 @@ try:
     button(name,None)
     time.sleep(1.5)
     first=capture("01-epub")
+    controls("Reading appearance")
+    bounds("Libron")
+    text_area = (80,140,1360,420)
+    default = capture("01-default").crop(text_area)
+    button("Serif")
+    serif = capture("01-serif").crop(text_area)
+    assert ImageStat.Stat(ImageChops.difference(default,serif)).mean[0] > 4, "Libron fell back to Serif"
+    button("Libron")
+    restored = capture("01-libron").crop(text_area)
+    assert ImageStat.Stat(ImageChops.difference(default,restored)).mean[0] < 1, "Unexpected default font"
+    button("Close")
+    time.sleep(.5)
     color(first,320,594,(21,109,96))
     tap(188,434)
     capture("02-link")

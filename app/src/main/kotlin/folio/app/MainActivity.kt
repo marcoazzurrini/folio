@@ -1358,7 +1358,7 @@ class MainActivity : Activity() {
                 addView(group, fill, wrap)
                 gap(16)
             }
-            options("face", listOf("Serif", "Sans", "Mono"))
+            options("face", EpubReader.faces.map { it.first }, EpubReader.DEFAULT_FACE)
             options("theme", listOf("Paper", "Sepia", "Night", "White"))
             fun setting(
                 key: String,
