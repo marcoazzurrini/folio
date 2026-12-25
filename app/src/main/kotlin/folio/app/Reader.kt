@@ -385,6 +385,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
         )
 
     fun beginClip() {
+        host.readingFocus?.suspendOverlay(true)
         selection = null
         clipping = true
         dragging = false
@@ -490,6 +491,7 @@ class Reader(val host: MainActivity, val book: Book) : View(host) {
     }
 
     fun cancelClip() {
+        host.readingFocus?.suspendOverlay(false)
         preview?.let { (host.window.decorView as ViewGroup).overlay.remove(it) }
         preview = null
         selection = null

@@ -2,7 +2,7 @@
 
 An offline EPUB and PDF reader and study notebook for Android tablets, designed around the Samsung Galaxy Tab S8 Ultra.
 
-[Download Folio 0.5.1 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.5.1/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.5.1)
+[Download Folio 0.6.0 for Android](https://github.com/marcoazzurrini/folio/releases/download/v0.6.0/Folio.apk) · [Release notes](https://github.com/marcoazzurrini/folio/releases/tag/v0.6.0)
 
 ## Try it
 
@@ -15,6 +15,18 @@ On Android 12 or later, download Folio.apk and open it in Files. If prompted, al
 5. Use **Notebook → Export** to save a flattened PDF of your notebook. Long-press a library cover for favorites, collections and renaming.
 
 Tap a linked table-of-contents entry to open its destination page. Folio follows internal PDF links, including named destinations. Plain text, external URLs and links to other documents do not trigger navigation. The destination opens at page level without applying a PDF-specified zoom or scroll offset.
+
+## Reading comfort and focus
+
+Tap a page and choose **Reading focus** (the four corners above the sliders). All modes start off. Folio remembers the selected mode for each book. Tap **Off** to return to ordinary reading.
+
+- **Reading ruler** draws an underline. Drag the right grip or tap it to step down. **Focus window** dims the page outside a movable band. Set its height in the panel. Both work on PDFs, including scans, and EPUBs.
+- In an EPUB, open **Reading appearance** to add space between words or shorten the lines. Word spacing is extra space as a percentage of the font size. Line length is a percentage of available reading width. Try 10% and 85%, then adjust independently. Normal spacing and 100% restore the original settings. Code blocks and tables keep their word spacing.
+- **Paragraph focus** keeps one paragraph prominent. **Paragraph fade** dims only earlier paragraphs on the page. Tap a paragraph or use Previous and Next. Show all restores context. Tap the active paragraph or a margin for the rail.
+- **Soft fade** dims words at a chosen speed. **Disappear** hides them. Tap Start for each page, Pause to stop the timer, or Reveal to restore the page and reset. The timer follows visible EPUB prose in document order, skipping code blocks, tables and figures. It uses whitespace to count words. Books without regular word boundaries or paragraph markup may need the manual guides.
+- **Adaptive practice** uses a separate pace. Choose Understood after a page for a 5% increase, Too fast for a 15% decrease, or Replay to repeat. Slower reduces the pace immediately and resets the exercise. This experimental mode relies on your feedback and does not measure comprehension or track your eyes.
+
+Text-based modes require reflowable EPUBs. Focus effects stay out of notebook clips. Page turns and layout changes reset the exercise, and leaving the app pauses timed reading.
 
 ## Automatic night mode
 

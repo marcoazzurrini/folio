@@ -27,3 +27,7 @@ Run `uv run --with pillow verification/epub_edges.py` on a fresh install at defa
 ## Automatic night mode
 
 Run `uv run --with pillow verification/night_schedule.py` on a fresh disposable emulator with the stock 12-hour clock. It changes the emulator clock and restores host time and the automatic time setting on exit. Inspect the edited 10 PM schedule, first EPUB evening switch, temporary Sepia override across restart, morning Paper, and both PDF colors. Check that the Study canvas follows each transition and the same stroke changes contrast in both directions. The JVM suite covers daytime intervals, skipped and repeated local hours and override expiry.
+
+## Reading comfort and focus
+
+On fresh disposable installs run `uv run --with pillow verification/focus.py` and `uv run --with pillow verification/focus_practice.py`. Check reflow and restart, moving between paragraphs, Show all, pause and reveal, grip movement and rotation. Inspect the Study passage and unchanged notebook, then the short section with timed fading and feedback. Confirm Understood raises 160 to 168 wpm and Slower reduces it to 143. On a PDF, check the Reading focus rail icon and drag the window across both pages. No prose modes should appear for PDFs.

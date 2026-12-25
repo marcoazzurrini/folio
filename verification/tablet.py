@@ -20,6 +20,7 @@ try:
     shell("am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file://"+remote)
     button("＋ Add book")
     button(name,None)
+    time.sleep(1)
     first=capture("01-spread")
     color(first,800,900,(25,102,89))
     color(first,2150,900,(242,140,51))

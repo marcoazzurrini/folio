@@ -113,7 +113,44 @@ function paginate(location) {
         if (rect && rect.left - left < stride)
             heading = element.getAttribute('data-folio-heading') || '';
     }
-    return [current, count, start, end, heading];
+    // Measure only visible prose. Preserve DOM text and the offsets used by notes.
+    const regions = [];
+    if (location.focus) {
+        let previous = null, group = -1;
+        const width = window.innerWidth, height = window.innerHeight;
+        for (const item of items) {
+            if (item.start >= end)
+                break;
+            const node = item.node;
+            if (!(node instanceof Text) || item.start + item.size <= start)
+                continue;
+            const parent = node.parentElement;
+            const block = parent?.closest('p,li,blockquote,dd,dt');
+            if (!block || parent?.closest('code,pre,table,figure,kbd,samp,svg'))
+                continue;
+            const from = Math.max(0, start - item.start);
+            const part = node.data.slice(from, end - item.start);
+            if (!part.trim())
+                continue;
+            const matches = location.focus === 'words' ? part.matchAll(/\S+/gu) : [{ index: 0, 0: part }];
+            for (const match of matches) {
+                const pos = from + match.index;
+                range.setStart(node, pos);
+                range.setEnd(node, pos + match[0].length);
+                let added = false;
+                for (const r of range.getClientRects()) {
+                    if (r.right <= 0 || r.left >= width || r.width <= 0 || r.height <= 0)
+                        continue;
+                    if (!added && (previous !== block || location.focus === 'words'))
+                        group++;
+                    previous = block;
+                    added = true;
+                    regions.push([group, r.left / width, r.top / height, r.right / width, r.bottom / height]);
+                }
+            }
+        }
+    }
+    return [current, count, start, end, heading, regions];
 }
 function selectionOffsets() {
     const root = document.getElementById('folio-text');

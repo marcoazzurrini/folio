@@ -57,6 +57,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
                             if (!callback.onCreateActionMode(mode, menu)) return false
                             selecting = true
+                            host.readingFocus?.suspendOverlay(true)
                             add(menu)
                             return true
                         }
@@ -79,6 +80,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
 
                         override fun onDestroyActionMode(mode: ActionMode) {
                             selecting = false
+                            host.readingFocus?.suspendOverlay(false)
                             callback.onDestroyActionMode(mode)
                         }
 
@@ -305,10 +307,28 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
 
     fun refresh() = load(anchor)
 
+    fun recomputeFocus() {
+        if (loaded) layoutPage(JSONObject().put("offset", anchor.offset))
+    }
+
+    fun reflow() {
+        if (loaded) recomputeFocus() else refresh()
+    }
+
+    private fun layoutStyles(): String {
+        val size = prefs.getInt("size", 21)
+        val leading = prefs.getInt("leading", 155) / 100.0
+        val margin = prefs.getInt("margin", 38)
+        val measure = prefs.getInt("measure", 100) / 100.0
+        val spacing = prefs.getInt("wordSpace", 0) / 100.0
+        return "for(const [k,v] of Object.entries({size:'${size}px',leading:'$leading',margin:'${margin}px',measure:'$measure',words:'${spacing}em'})) document.documentElement.style.setProperty('--'+k,v);"
+    }
+
     private fun load(place: Place, fragment: String = "", last: Boolean = false, match: Int = 0) {
         removeCallbacks(resize)
         val id = ++generation
         loaded = false
+        host.readingFocus?.clearPage()
         anchor = place
         val colors = themes[theme]
         updatePalette()
@@ -423,7 +443,12 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
             .filter { it.place.chapter == chapter }
             .forEach { saved.put(JSONArray().put(it.place.offset).put(it.finish)) }
         target.put("saved", saved)
-        browser.evaluateJavascript("(()=>{ $paginate \n return paginate($target) })()") { data ->
+        val overlay = host.readingFocus
+        target.put("focus", overlay?.mode?.geometry)
+        overlay?.clearPage()
+        browser.evaluateJavascript(
+            "(()=>{ $paginate \n ${layoutStyles()} return paginate($target) })()"
+        ) { data ->
             if (id != generation || closed) return@evaluateJavascript
             if (data == null || !data.startsWith("[")) {
                 if (browser.width > 0 && browser.height > 0) {
@@ -433,6 +458,7 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                 return@evaluateJavascript
             }
             val result = JSONArray(data)
+            if (overlay === host.readingFocus) overlay?.page(result.getJSONArray(5))
             current = result.getInt(0)
             pages = result.getInt(1)
             start = result.getInt(2)
@@ -543,12 +569,14 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
     }
 
     fun beginClip() {
+        host.readingFocus?.suspendOverlay(true)
         host.hideTools()
         clipping = true
         host.toast("Draw a box to copy a passage to your notebook")
     }
 
     fun cancelClip() {
+        host.readingFocus?.suspendOverlay(false)
         clipping = false
         clip.setEmpty()
         invalidate()
@@ -637,7 +665,15 @@ internal class EpubReader(val host: MainActivity, val book: Book) : FrameLayout(
                 e.eventTime - e.downTime < 400
         ) {
             val token = tapToken
-            postDelayed({ if (!closed && token == tapToken) host.toggleTools() }, 95)
+            val x = e.x
+            val y = e.y
+            postDelayed(
+                {
+                    if (!closed && token == tapToken && host.readingFocus?.tap(x, y) != true)
+                        host.toggleTools()
+                },
+                95,
+            )
         }
         return consumed || action == MotionEvent.ACTION_DOWN
     }

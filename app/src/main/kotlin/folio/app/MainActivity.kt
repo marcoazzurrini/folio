@@ -61,6 +61,7 @@ class MainActivity : Activity() {
             it.invalidate()
         }
         matchReadingSurface()
+        updateFocusColors()
         refreshNotebook?.invoke()
         refreshThemePanel?.invoke()
         update()
@@ -68,6 +69,9 @@ class MainActivity : Activity() {
 
     private val io = Executors.newSingleThreadExecutor()
     private lateinit var root: FrameLayout
+    internal var readingFocus: ReadingFocus? = null
+        private set
+
     private var reader: Reader? = null
     private var epub: EpubReader? = null
     private val reading
@@ -387,6 +391,7 @@ class MainActivity : Activity() {
         epub = null
         reader?.close()
         reader = null
+        readingFocus = null
         matchReadingSurface()
         notebook = null
         refreshNotebook = null
@@ -1072,6 +1077,7 @@ class MainActivity : Activity() {
             landscape && !b.prefs.getBoolean("study", false) && settings.getBoolean("spread", true)
         )
         val pane = FrameLayout(this).apply { addView(pdf, fill, fill) }
+        attachFocus(pane, b)
         if (!b.prefs.getBoolean("study", false)) {
             notebook = null
             root.addView(pane, fill, fill)
@@ -1309,6 +1315,150 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun updateFocusColors() {
+        val night = reader?.night == true || epub?.night == true
+        readingFocus?.colors(
+            epub?.let { Color.parseColor(it.color) } ?: if (night) Color.rgb(24, 30, 29) else paper,
+            night,
+        )
+    }
+
+    private fun attachFocus(pane: FrameLayout, book: Book) {
+        readingFocus?.let { (it.parent as? ViewGroup)?.removeView(it) }
+        val mode = FocusMode.forBook(book)
+        readingFocus = if (mode == FocusMode.OFF) null else ReadingFocus(this, book, mode)
+        readingFocus?.let {
+            pane.addView(it, fill, fill)
+            updateFocusColors()
+            if (mode.geometry != null) it.post { if (readingFocus === it) epub?.recomputeFocus() }
+        }
+    }
+
+    internal fun setFocusMode(mode: FocusMode) {
+        val view: View = reader ?: epub ?: return
+        val b = reader?.book ?: epub!!.book
+        b.prefs.edit().putString("focus", mode.name).apply()
+        attachFocus(view.parent as FrameLayout, b)
+    }
+
+    private fun LinearLayout.stepper(
+        book: Book,
+        key: String,
+        name: String,
+        default: Int,
+        min: Int,
+        max: Int,
+        step: Int,
+        suffix: String,
+        onChange: () -> Unit,
+    ) {
+        val prefs = book.prefs
+        val value = label("", 16, green).apply { gravity = Gravity.CENTER }
+        fun adjust(delta: Int) {
+            val old = prefs.getInt(key, default)
+            val n = (old + delta).coerceIn(min, max)
+            value.text = if (key == "wordSpace" && n == 0) "Normal" else "$n$suffix"
+            if (n != old) {
+                prefs.edit().putInt(key, n).apply()
+                onChange()
+            }
+        }
+        adjust(0)
+        addView(
+            row().apply {
+                addView(label(name))
+                space()
+                addView(
+                    action("−") { adjust(-step) }.apply { contentDescription = "Decrease $name" }
+                )
+                addView(value, dp(82), dp(48))
+                addView(
+                    action("+") { adjust(step) }.apply { contentDescription = "Increase $name" }
+                )
+            },
+            fill,
+            dp(52),
+        )
+    }
+
+    private fun focusPanel(book: Book) {
+        val active = FocusMode.forBook(book)
+        panel("Reading focus") { dialog ->
+            fun section(text: String) {
+                gap(8)
+                addView(label(text, 12, muted).apply { letterSpacing = .1f })
+                gap(6)
+            }
+            fun setting(
+                key: String,
+                name: String,
+                default: Int,
+                min: Int,
+                max: Int,
+                step: Int,
+                suffix: String,
+            ) {
+                stepper(book, key, name, default, min, max, step, " $suffix") {
+                    if (
+                        (key == "windowHeight" && active == FocusMode.WINDOW) ||
+                            (key == "pace" && active in listOf(FocusMode.SOFT, FocusMode.ERASE)) ||
+                            (key == "practiceRate" && active == FocusMode.PRACTICE)
+                    )
+                        setFocusMode(active)
+                }
+            }
+            fun entry(mode: FocusMode) {
+                val chosen = mode == active
+                addView(
+                    row().apply {
+                        isSelected = chosen
+                        isFocusable = true
+                        contentDescription = mode.title
+                        setPadding(dp(12), dp(10), dp(12), dp(10))
+                        background =
+                            android.graphics.drawable.RippleDrawable(
+                                android.content.res.ColorStateList.valueOf(0x22156d60),
+                                shape(if (chosen) mint else Color.TRANSPARENT, 14),
+                                shape(Color.WHITE, 14),
+                            )
+                        addView(
+                            row(true).apply {
+                                addView(label(mode.title, 16, if (chosen) green else ink))
+                                gap(3)
+                                addView(label(mode.description, 14, muted))
+                            },
+                            LinearLayout.LayoutParams(0, wrap, 1f),
+                        )
+                        if (chosen) addView(glyph(Icon.CHECK, green))
+                        setOnClickListener {
+                            dialog.dismiss()
+                            setFocusMode(mode)
+                        }
+                    },
+                    fill,
+                    wrap,
+                )
+            }
+            entry(FocusMode.OFF)
+            section("GUIDES")
+            entry(FocusMode.RULER)
+            entry(FocusMode.WINDOW)
+            setting("windowHeight", "Window height", 96, 32, 224, 16, "dp")
+            if (book.epub) {
+                section("AT YOUR PACE")
+                entry(FocusMode.PARAGRAPH)
+                entry(FocusMode.TRAIL)
+                section("TIMED FADING")
+                setting("pace", "Speed", 160, 40, 400, 10, "wpm")
+                entry(FocusMode.SOFT)
+                entry(FocusMode.ERASE)
+                section("PRACTICE  ·  EXPERIMENTAL")
+                setting("practiceRate", "Practice speed", 160, 40, 400, 10, "wpm")
+                entry(FocusMode.PRACTICE)
+            }
+        }
+    }
+
     private fun showScrubber(pdf: Reader) {
         val count = pdf.book.count
         if (count < 2) return
@@ -1329,6 +1479,7 @@ class MainActivity : Activity() {
     }
 
     fun toggleTools() {
+        readingFocus?.pause()
         if (tools != null) {
             hideTools()
             return
@@ -1391,6 +1542,7 @@ class MainActivity : Activity() {
             pdf.cancelClip()
             workspace()
         }
+        tool(Icon.SCAN, "Reading focus", readingFocus != null) { focusPanel(b) }
         tool(Icon.SLIDERS_HORIZONTAL, "Tools") { readingMenu(pdf) }
         rule()
         tool(Icon.CHEVRON_LEFT, "Previous page") { pdf.turn(-1) }
@@ -1485,6 +1637,7 @@ class MainActivity : Activity() {
             b.prefs.edit().putBoolean("study", notebook == null).apply()
             workspace()
         }
+        tool(Icon.SCAN, "Reading focus", readingFocus != null) { focusPanel(b) }
         tool(Icon.SLIDERS_HORIZONTAL, "Reading appearance") { appearance(view) }
         tool(Icon.CHEVRON_LEFT, "Previous page") { view.turn(-1) }
         tool(Icon.CHEVRON_RIGHT, "Next page") { view.turn(1) }
@@ -1561,36 +1714,12 @@ class MainActivity : Activity() {
                 step: Int,
                 suffix: String,
             ) {
-                val value = label("", 16, green).apply { gravity = Gravity.CENTER }
-                fun adjust(delta: Int) {
-                    val n = (prefs.getInt(key, default) + delta).coerceIn(min, max)
-                    value.text = "$n$suffix"
-                    if (delta != 0) {
-                        prefs.edit().putInt(key, n).apply()
-                        view.refresh()
-                    }
-                }
-                adjust(0)
-                addView(
-                    row().apply {
-                        addView(label(name))
-                        space()
-                        addView(
-                            action("−") { adjust(-step) }
-                                .apply { contentDescription = "Decrease $name" }
-                        )
-                        addView(value, dp(74), dp(48))
-                        addView(
-                            action("+") { adjust(step) }
-                                .apply { contentDescription = "Increase $name" }
-                        )
-                    },
-                    fill,
-                    dp(58),
-                )
+                stepper(view.book, key, name, default, min, max, step, suffix, view::reflow)
             }
             setting("size", "Font size", 21, 14, 40, 1, "")
             setting("leading", "Line spacing", 155, 115, 215, 10, "%")
+            setting("wordSpace", "Word spacing", 0, 0, 50, 5, "%")
+            setting("measure", "Line length", 100, 55, 100, 5, "%")
             setting("margin", "Margins", 38, 14, 94, 8, "")
             gap(12)
             addView(
